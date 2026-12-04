@@ -976,22 +976,38 @@ $("loginForm").addEventListener("submit", async function(event) {
 
 // CHANGEMENT INSCRIPTION / CONNEXION
 $("switchAuth").addEventListener("click", switchAuthMode);
-
 // DÉCONNEXION
 $("logoutButton").addEventListener("click", async function() {
-  const { error } = await supabaseClient.auth.signOut();
+  this.disabled = true;
 
-  if (error) {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+
+    currentUser = null;
+    currentOrganization = null;
+    currentRole = null;
+    productsCache = [];
+    clientsCache = [];
+    pendingInvitationId = null;
+
+    $("clientList").replaceChildren();
+    $("productList").replaceChildren();
+    $("stockList").replaceChildren();
+    $("salesList").replaceChildren();
+
+    $("clientCount").textContent = "0";
+    $("productCount").textContent = "0";
+    $("salesCount").textContent = "0";
+    $("revenueTotal").textContent = "0 CDF";
+
+    showAuth("login");
+
+  } catch (error) {
     alert("Erreur de déconnexion : " + error.message);
-    return;
+  } finally {
+    this.disabled = false;
   }
-
-  currentUser = null;
-  currentOrganization = null;
-  currentRole = null;
-  productsCache = [];
-
-  showAuth("login");
 });
 
 
