@@ -1302,42 +1302,33 @@ $("productForm").addEventListener("submit", async function(event) {
 
   try {
     let result;
+if (productId) {
+  const existingProduct = productsCache.find(
+    item => item.id === productId
+  );
 
-    if (productId) {
-      result = await supabaseClient
-        .from("products")
-        .update(product)
-        .eq("id", productId)
-        .eq("organization_id", currentOrganization.id);
-    } else {
-      result = await supabaseClient
-        .from("products")
-        .insert(product);
-    }
-
-    if (result.error) throw result.error;
-
-    resetProductForm();
-
-    showMessage(
-      "productMessage",
-      productId
-        ? "Produit modifié avec succès !"
-        : "Produit enregistré avec succès !",
-      "success"
-    );
-
-    await loadProducts();
-
-  } catch (error) {
-    showMessage("productMessage", "Erreur : " + error.message, "error");
-  } finally {
-    button.disabled = false;
-    if (!$("productId").value) {
-      $("saveProductButton").textContent = "Enregistrer le produit";
-    }
+  if (!existingProduct) {
+    throw new Error("Produit introuvable.");
   }
-});
+
+  product.stock = existingProduct.stock;
+
+  result = await supabaseClient
+    .from("products")
+    .update({
+      name: product.name,
+      type: product.type,
+      description: product.description,
+      price: product.price,
+      stock: product.stock
+    })
+    .eq("id", productId)
+    .eq("organization_id", currentOrganization.id);
+} else {
+  result = await supabaseClient
+    .from("products")
+    .insert(product);
+}
 
 // CHARGER LES PRODUITS // AFFICHER LE STOCK DES PRODUITS PHYSIQUES
 function displayStock() {
