@@ -846,7 +846,6 @@ async function loadSales() {
     container.appendChild(card);
   });
 }
-
 // Charger l'historique des dépenses
 async function loadExpenses() {
   const container = $("expensesList");
@@ -915,6 +914,7 @@ async function loadExpenses() {
     container.appendChild(card);
   });
 }
+
 
 // Calcul automatique
 $("saleProduct").addEventListener("change", updateSaleTotal);
