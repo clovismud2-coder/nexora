@@ -1054,6 +1054,14 @@ $("expenseForm").addEventListener("submit", async function(event) {
   }
 });
 
+$("cancelExpenseEdit").addEventListener("click", function() {
+  $("expenseForm").reset();
+  $("expenseId").value = "";
+  $("expenseMessage").textContent = "";
+  $("saveExpenseButton").textContent = "Enregistrer la dépense";
+  this.hidden = true;
+});
+
 // ENTRER DANS L'APPLICATION
 
 async function enterApplication(user) {
