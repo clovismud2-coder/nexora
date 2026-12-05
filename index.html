@@ -847,6 +847,75 @@ async function loadSales() {
   });
 }
 
+// Charger l'historique des dépenses
+async function loadExpenses() {
+  const container = $("expensesList");
+  const totalElement = $("expensesTotal");
+
+  if (!currentOrganization) {
+    container.textContent = "Aucune entreprise sélectionnée.";
+    return;
+  }
+
+  container.textContent = "Chargement des dépenses...";
+
+  const { data: expenses, error } = await supabaseClient
+    .from("expenses")
+    .select("id, title, category, amount, expense_date, payment_method, notes, created_by")
+    .eq("organization_id", currentOrganization.id)
+    .order("expense_date", { ascending: false });
+
+  if (error) {
+    container.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  const total = (expenses || []).reduce(
+    (sum, expense) => sum + Number(expense.amount || 0),
+    0
+  );
+
+  totalElement.textContent =
+    total.toLocaleString("fr-FR") + " CDF";
+
+  container.replaceChildren();
+
+  if (!expenses || expenses.length === 0) {
+    container.textContent = "Aucune dépense enregistrée.";
+    return;
+  }
+
+  expenses.forEach(expense => {
+    const card = document.createElement("div");
+    card.className = "stat";
+    card.style.margin = "12px 0";
+
+    const title = document.createElement("h3");
+    title.textContent = expense.title;
+
+    const category = document.createElement("p");
+    category.textContent = "Catégorie : " + (expense.category || "Autre");
+
+    const amount = document.createElement("p");
+    amount.textContent =
+      "Montant : " +
+      Number(expense.amount).toLocaleString("fr-FR") + " CDF";
+
+    const date = document.createElement("p");
+    date.textContent = "Date : " + expense.expense_date;
+
+    const payment = document.createElement("p");
+    payment.textContent =
+      "Paiement : " + (expense.payment_method || "Non précisé");
+
+    const notes = document.createElement("p");
+    notes.textContent = expense.notes || "";
+
+    card.append(title, category, amount, date, payment, notes);
+    container.appendChild(card);
+  });
+}
+
 // Calcul automatique
 $("saleProduct").addEventListener("change", updateSaleTotal);
 $("saleQuantity").addEventListener("input", updateSaleTotal);
