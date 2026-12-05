@@ -450,6 +450,77 @@ nav a.active,nav a:hover{background:#303d61;color:white}
         Chargement des ventes...
       </div>
     </section>
+    
+<!-- GESTION DES DEPENSES -->
+<section class="panel" id="expenses-page">
+  <h2 class="section-title">Gestion des dépenses</h2>
+  <p>Enregistrez et suivez les dépenses de votre entreprise.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span>Total des dépenses</span>
+      <h3 id="expensesTotal">0 CDF</h3>
+      <small>Dépenses enregistrées</small>
+    </div>
+  </div>
+
+  <h3>Nouvelle dépense</h3>
+
+  <form id="expenseForm">
+    <input type="hidden" id="expenseId">
+
+    <label>Description de la dépense</label>
+    <input type="text" id="expenseTitle" required
+      placeholder="Exemple : Achat de fournitures">
+
+    <label>Catégorie</label>
+    <select id="expenseCategory" required>
+      <option value="">Choisir une catégorie</option>
+      <option value="Loyer">Loyer</option>
+      <option value="Transport">Transport</option>
+      <option value="Électricité">Électricité</option>
+      <option value="Salaires">Salaires</option>
+      <option value="Fournitures">Fournitures</option>
+      <option value="Communication">Communication</option>
+      <option value="Autre">Autre</option>
+    </select>
+
+    <label>Montant (CDF)</label>
+    <input type="number" id="expenseAmount"
+      min="0.01" step="0.01" required placeholder="Montant">
+
+    <label>Date de la dépense</label>
+    <input type="date" id="expenseDate" required>
+
+    <label>Mode de paiement</label>
+    <select id="expensePayment">
+      <option value="Espèces">Espèces</option>
+      <option value="Mobile Money">Mobile Money</option>
+      <option value="Carte bancaire">Carte bancaire</option>
+      <option value="Virement bancaire">Virement bancaire</option>
+      <option value="Autre">Autre</option>
+    </select>
+
+    <label>Notes (facultatif)</label>
+    <textarea id="expenseNotes"
+      placeholder="Informations complémentaires"></textarea>
+
+    <button type="submit" id="saveExpenseButton">
+      Enregistrer la dépense
+    </button>
+
+    <button type="button" id="cancelExpenseEdit"
+      class="cancel-button" hidden>
+      Annuler la modification
+    </button>
+
+    <div id="expenseMessage" class="message" role="status"></div>
+  </form>
+
+  <h3 style="margin-top:25px">Historique des dépenses</h3>
+  <div id="expensesList">Chargement des dépenses...</div>
+</section>
+
     <div class="footer">
       © 2026 NEXORA — Universal Business Management System
     </div>
