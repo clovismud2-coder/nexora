@@ -1111,27 +1111,7 @@ async function loadCustomers() {
 }
 
 
-async function loadCustomers() {
-  if (!currentOrganization) return;
 
-  $("clientList").textContent = "Chargement des clients...";
-
-  const { data, error } = await supabaseClient
-    .from("customers")
-    .select("id,full_name,phone,email,address,created_at")
-    .eq("organization_id", currentOrganization.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    $("clientList").textContent = "Erreur : " + error.message;
-    return;
-  }
-
-  clientsCache = data || [];
-  $("clientCount").textContent = clientsCache.length;
-
-  displayCustomers();
-}
 
 // AFFICHER LA LISTE ET APPLIQUER LA RECHERCHE
 function displayCustomers() {
