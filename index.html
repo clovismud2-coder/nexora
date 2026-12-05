@@ -1285,68 +1285,7 @@ function resetProductForm() {
   $("cancelEditButton").hidden = true;
 }
 
-// ENREGISTRER OU MODIFIER UN PRODUIT
-$("productForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  if (!currentUser || !currentOrganization) {
-    showMessage("productMessage", "Votre entreprise n'est pas encore chargée.", "error");
-    return;
-  }
-
-  const productId = $("productId").value;
-
-  const product = {
-    organization_id: currentOrganization.id,
-    name: $("productName").value.trim(),
-    type: $("productType").value,
-    description: $("productDescription").value.trim() || null,
-    price: Number($("productPrice").value),
-    stock: $("productType").value === "service"
-      ? 0
-      : Number($("productStock").value)
-  };
-
-  if (!product.name || product.price < 0 || product.stock < 0) {
-    showMessage("productMessage", "Vérifiez les informations saisies.", "error");
-    return;
-  }
-
-  const button = $("saveProductButton");
-  button.disabled = true;
-  button.textContent = productId ? "Modification..." : "Enregistrement...";
-
-  try {
-    let result;
-if (productId) {
-  const existingProduct = productsCache.find(
-    item => item.id === productId
-  );
-
-  if (!existingProduct) {
-    throw new Error("Produit introuvable.");
-  }
-
-  product.stock = existingProduct.stock;
-
-  result = await supabaseClient
-    .from("products")
-    .update({
-      name: product.name,
-      type: product.type,
-      description: product.description,
-      price: product.price,
-      stock: product.stock
-    })
-    .eq("id", productId)
-    .eq("organization_id", currentOrganization.id);
-} else {
-  result = await supabaseClient
-    .from("products")
-    .insert(product);
-}
-
-// CHARGER LES PRODUITS // AFFICHER LE STOCK DES PRODUITS PHYSIQUES
+// AFFICHER LE STOCK
 function displayStock() {
   const stockProducts = productsCache.filter(
     product => product.type === "product"
@@ -1361,21 +1300,15 @@ function displayStock() {
     product => Number(product.stock) <= 5
   );
 
-  $("stockProductCount").textContent =
-    stockProducts.length.toLocaleString("fr-FR");
-
-  $("stockUnitsTotal").textContent =
-    totalUnits.toLocaleString("fr-FR");
-
-  $("stockLowCount").textContent =
-    lowStockProducts.length.toLocaleString("fr-FR");
+  $("stockProductCount").textContent = stockProducts.length;
+  $("stockUnitsTotal").textContent = totalUnits.toLocaleString("fr-FR");
+  $("stockLowCount").textContent = lowStockProducts.length;
 
   const list = $("stockList");
   list.replaceChildren();
 
   if (!stockProducts.length) {
-    list.textContent =
-      "Aucun produit physique enregistré. Ajoutez un produit dans Produits / Services pour suivre son stock.";
+    list.textContent = "Aucun produit physique enregistré.";
     return;
   }
 
@@ -1386,7 +1319,6 @@ function displayStock() {
     item.className = "stock-item";
 
     const details = document.createElement("div");
-
     const name = document.createElement("strong");
     name.textContent = product.name;
 
@@ -1414,6 +1346,8 @@ function displayStock() {
     list.appendChild(item);
   });
 }
+
+// CHARGER LES PRODUITS
 async function loadProducts() {
   if (!currentOrganization) return;
 
@@ -1431,13 +1365,16 @@ async function loadProducts() {
   }
 
   productsCache = data || [];
+
   $("productCount").textContent = productsCache.length;
+
   displayStock();
+
   const list = $("productList");
   list.replaceChildren();
 
   if (!productsCache.length) {
-    list.textContent = "Aucun produit ou service enregistré pour le moment.";
+    list.textContent = "Aucun produit ou service enregistré.";
     return;
   }
 
@@ -1449,10 +1386,9 @@ async function loadProducts() {
     name.textContent = product.name;
 
     const details = document.createElement("small");
-    const typeLabel = product.type === "service" ? "Service" : "Produit";
 
     details.textContent =
-      typeLabel +
+      (product.type === "service" ? "Service" : "Produit") +
       " • Prix : " + Number(product.price).toLocaleString("fr-FR") +
       (product.type === "product" ? " • Stock : " + product.stock : "") +
       (product.description ? " • " + product.description : "");
@@ -1480,12 +1416,113 @@ async function loadProducts() {
   });
 }
 
+// ENREGISTRER OU MODIFIER UN PRODUIT
+$("productForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!currentUser || !currentOrganization) {
+    showMessage("productMessage", "Entreprise non chargée.", "error");
+    return;
+  }
+
+  const productId = $("productId").value;
+  const type = $("productType").value;
+  const price = Number($("productPrice").value);
+  const stock = type === "service"
+    ? 0
+    : Number($("productStock").value);
+
+  if (
+    !$("productName").value.trim() ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0
+  ) {
+    showMessage("productMessage", "Vérifiez les informations saisies.", "error");
+    return;
+  }
+
+  const product = {
+    organization_id: currentOrganization.id,
+    name: $("productName").value.trim(),
+    type,
+    description: $("productDescription").value.trim() || null,
+    price,
+    stock
+  };
+
+  const button = $("saveProductButton");
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+
+  try {
+    let result;
+
+    if (productId) {
+      const existingProduct = productsCache.find(
+        item => item.id === productId
+      );
+
+      if (!existingProduct) {
+        throw new Error("Produit introuvable.");
+      }
+
+      product.stock = type === "service"
+        ? 0
+        : Number(existingProduct.stock) || 0;
+
+      result = await supabaseClient
+        .from("products")
+        .update({
+          name: product.name,
+          type: product.type,
+          description: product.description,
+          price: product.price,
+          stock: product.stock
+        })
+        .eq("id", productId)
+        .eq("organization_id", currentOrganization.id);
+    } else {
+      result = await supabaseClient
+        .from("products")
+        .insert(product);
+    }
+
+    if (result.error) throw result.error;
+
+    resetProductForm();
+
+    showMessage(
+      "productMessage",
+      productId
+        ? "Produit modifié avec succès !"
+        : "Produit enregistré avec succès !",
+      "success"
+    );
+
+    await loadProducts();
+    populateSaleProducts();
+    updateSaleTotal();
+
+  } catch (error) {
+    showMessage("productMessage", "Erreur : " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer le produit";
+  }
+});
+
 // ACTIONS MODIFIER / SUPPRIMER
 $("productList").addEventListener("click", async function(event) {
   const button = event.target.closest("button[data-action]");
-  if (!button) return;
 
-  const product = productsCache.find(item => item.id === button.dataset.id);
+  if (!button || !currentOrganization) return;
+
+  const product = productsCache.find(
+    item => item.id === button.dataset.id
+  );
+
   if (!product) return;
 
   if (button.dataset.action === "edit") {
@@ -1500,18 +1537,18 @@ $("productList").addEventListener("click", async function(event) {
     $("saveProductButton").textContent = "Enregistrer les modifications";
     $("cancelEditButton").hidden = false;
 
-    showMessage("productMessage", "Modification du produit : " + product.name, "success");
+    $("productForm").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
 
-    $("productForm").scrollIntoView({ behavior: "smooth", block: "start" });
     $("productName").focus();
   }
 
   if (button.dataset.action === "delete") {
-    const confirmed = confirm(
-      "Voulez-vous vraiment supprimer « " + product.name + " » ?"
-    );
-
-    if (!confirmed) return;
+    if (!confirm("Voulez-vous vraiment supprimer « " + product.name + " » ?")) {
+      return;
+    }
 
     button.disabled = true;
 
@@ -1525,10 +1562,13 @@ $("productList").addEventListener("click", async function(event) {
       if (error) throw error;
 
       showMessage("productMessage", "Produit supprimé avec succès !", "success");
+
       await loadProducts();
+      populateSaleProducts();
+      updateSaleTotal();
 
     } catch (error) {
-      showMessage("productMessage", "Erreur de suppression : " + error.message, "error");
+      showMessage("productMessage", "Erreur : " + error.message, "error");
       button.disabled = false;
     }
   }
@@ -1549,6 +1589,8 @@ $("productType").addEventListener("change", function() {
     $("productStock").disabled = false;
   }
 });
+
+
 
 // NAVIGATION DU MENU
 document.querySelectorAll(".sidebar nav a").forEach(link => {
