@@ -983,6 +983,77 @@ updateSaleTotal();
   }
 });
 
+// Enregistrer une dépense
+$("expenseForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = $("expenseMessage");
+  const button = $("saveExpenseButton");
+
+  const title = $("expenseTitle").value.trim();
+  const category = $("expenseCategory").value;
+  const amount = Number($("expenseAmount").value);
+  const expenseDate = $("expenseDate").value;
+  const payment = $("expensePayment").value;
+  const notes = $("expenseNotes").value.trim();
+
+  if (
+    !currentOrganization ||
+    !title ||
+    !category ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    !expenseDate
+  ) {
+    message.textContent =
+      "Veuillez vérifier les informations de la dépense.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+  message.textContent = "";
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Utilisateur non connecté.");
+
+    const { error } = await supabaseClient
+      .from("expenses")
+      .insert({
+        organization_id: currentOrganization.id,
+        created_by: userData.user.id,
+        title: title,
+        category: category,
+        amount: amount,
+        expense_date: expenseDate,
+        payment_method: payment,
+        notes: notes || null
+      });
+
+    if (error) throw error;
+
+    message.textContent = "Dépense enregistrée avec succès !";
+    message.className = "message success";
+
+    this.reset();
+
+    await loadExpenses();
+    await loadDashboardStats();
+
+  } catch (error) {
+    message.textContent = "Erreur : " + error.message;
+    message.className = "message error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer la dépense";
+  }
+});
+
 // ENTRER DANS L'APPLICATION
 
 async function enterApplication(user) {
