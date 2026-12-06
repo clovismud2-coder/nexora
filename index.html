@@ -1022,13 +1022,15 @@ updateSaleTotal();
   }
 });
 
-// Enregistrer une dépense
+
+// Enregistrer ou modifier une dépense
 $("expenseForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const message = $("expenseMessage");
   const button = $("saveExpenseButton");
 
+  const expenseId = $("expenseId").value;
   const title = $("expenseTitle").value.trim();
   const category = $("expenseCategory").value;
   const amount = Number($("expenseAmount").value);
@@ -1044,85 +1046,66 @@ $("expenseForm").addEventListener("submit", async function(event) {
     amount <= 0 ||
     !expenseDate
   ) {
-    message.textContent =
-      "Veuillez vérifier les informations de la dépense.";
+    message.textContent = "Veuillez vérifier les informations de la dépense.";
     return;
   }
 
   button.disabled = true;
-  button.textContent = "Enregistrement...";
+  button.textContent = expenseId ? "Modification..." : "Enregistrement...";
   message.textContent = "";
 
   try {
-    const { data: userData, error: userError } =
-      await supabaseClient.auth.getUser();
+    let error;
 
-    if (userError) throw userError;const expenseId = $("expenseId").value;
+    if (expenseId) {
+      const result = await supabaseClient
+        .from("expenses")
+        .update({
+          title,
+          category,
+          amount,
+          expense_date: expenseDate,
+          payment_method: payment,
+          notes: notes || null
+        })
+        .eq("id", expenseId)
+        .eq("organization_id", currentOrganization.id);
 
-let error;
+      error = result.error;
 
-if (expenseId) {
-  const result = await supabaseClient
-    .from("expenses")
-    .update({
-      title,
-      category,
-      amount,
-      expense_date: expenseDate,
-      payment_method: payment,
-      notes: notes || null
-    })
-    .eq("id", expenseId)
-    .eq("organization_id", currentOrganization.id);
+    } else {
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
 
-  error = result.error;
+      if (userError) throw userError;
+      if (!userData.user) throw new Error("Utilisateur non connecté.");
 
-} else {
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
+      const result = await supabaseClient
+        .from("expenses")
+        .insert({
+          organization_id: currentOrganization.id,
+          created_by: userData.user.id,
+          title,
+          category,
+          amount,
+          expense_date: expenseDate,
+          payment_method: payment,
+          notes: notes || null
+        });
 
-  if (userError) throw userError;
-  if (!userData.user) throw new Error("Utilisateur non connecté.");
-
-  const result = await supabaseClient
-    .from("expenses")
-    .insert({
-      organization_id: currentOrganization.id,
-      created_by: userData.user.id,
-      title,
-      category,
-      amount,
-      expense_date: expenseDate,
-      payment_method: payment,
-      notes: notes || null
-    });
-
-  error = result.error;
-}
-
-if (error) throw error;
-    if (!userData.user) throw new Error("Utilisateur non connecté.");
-
-    const { error } = await supabaseClient
-      .from("expenses")
-      .insert({
-        organization_id: currentOrganization.id,
-        created_by: userData.user.id,
-        title: title,
-        category: category,
-        amount: amount,
-        expense_date: expenseDate,
-        payment_method: payment,
-        notes: notes || null
-      });
+      error = result.error;
+    }
 
     if (error) throw error;
 
-    message.textContent = "Dépense enregistrée avec succès !";
+    message.textContent = expenseId
+      ? "Dépense modifiée avec succès !"
+      : "Dépense enregistrée avec succès !";
     message.className = "message success";
 
-    this.reset();$("expenseId").value = "";
-$("cancelExpenseEdit").hidden = true;
+    this.reset();
+    $("expenseId").value = "";
+    $("cancelExpenseEdit").hidden = true;
 
     await loadExpenses();
     await loadDashboardStats();
@@ -1136,6 +1119,7 @@ $("cancelExpenseEdit").hidden = true;
     button.textContent = "Enregistrer la dépense";
   }
 });
+
 
 $("cancelExpenseEdit").addEventListener("click", function() {
   $("expenseForm").reset();
