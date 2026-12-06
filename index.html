@@ -1079,10 +1079,11 @@ async function enterApplication(user) {
 
     populateSaleCustomers();
     populateSaleProducts();
-
     await loadSales();
-await loadDashboardStats();
-updateSaleTotal();
+    await loadExpenses();
+    await loadDashboardStats();
+    updateSaleTotal();
+    
 
   } catch (error) {
     console.error("Erreur organisation :", error);
