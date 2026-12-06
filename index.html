@@ -908,12 +908,50 @@ async function loadExpenses() {
     const notes = document.createElement("p");
     notes.textContent = expense.notes || "";
 
-    card.append(title, category, amount, date, payment, notes);
-    container.appendChild(card);
+    const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "Modifier";
+
+editButton.onclick = () => {
+  $("expenseId").value = expense.id;
+  $("expenseTitle").value = expense.title;
+  $("expenseCategory").value = expense.category;
+  $("expenseAmount").value = expense.amount;
+  $("expenseDate").value = expense.expense_date;
+  $("expensePayment").value = expense.payment_method || "Espèces";
+  $("expenseNotes").value = expense.notes || "";
+  $("saveExpenseButton").textContent = "Enregistrer les modifications";
+  $("cancelExpenseEdit").hidden = false;
+};
+
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Supprimer";
+
+deleteButton.onclick = async () => {
+  if (!confirm("Supprimer cette dépense ?")) return;
+
+  const { error } = await supabaseClient
+    .from("expenses")
+    .delete()
+    .eq("id", expense.id)
+    .eq("organization_id", currentOrganization.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadExpenses();
+  await loadDashboardStats();
+};
+
+card.append(title, category, amount, date, payment, notes, editButton, deleteButton);
+container.appendChild(card);
   });
 }
 const editButton = document.createElement("button");
-editButton.type = "button";
+
 editButton.textContent = "Modifier";
 
 editButton.addEventListener("click", () => {
@@ -931,7 +969,7 @@ editButton.addEventListener("click", () => {
 });
 
 const deleteButton = document.createElement("button");
-deleteButton.type = "button";
+
 deleteButton.textContent = "Supprimer";
 
 deleteButton.addEventListener("click", async () => {
