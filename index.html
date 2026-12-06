@@ -844,6 +844,7 @@ async function loadSales() {
     container.appendChild(card);
   });
 }
+
 // Charger l'historique des dépenses
 async function loadExpenses() {
   const container = $("expensesList");
@@ -908,90 +909,65 @@ async function loadExpenses() {
     const notes = document.createElement("p");
     notes.textContent = expense.notes || "";
 
+    // Bouton Modifier
     const editButton = document.createElement("button");
-editButton.type = "button";
-editButton.textContent = "Modifier";
+    editButton.type = "button";
+    editButton.textContent = "Modifier";
 
-editButton.onclick = () => {
-  $("expenseId").value = expense.id;
-  $("expenseTitle").value = expense.title;
-  $("expenseCategory").value = expense.category;
-  $("expenseAmount").value = expense.amount;
-  $("expenseDate").value = expense.expense_date;
-  $("expensePayment").value = expense.payment_method || "Espèces";
-  $("expenseNotes").value = expense.notes || "";
-  $("saveExpenseButton").textContent = "Enregistrer les modifications";
-  $("cancelExpenseEdit").hidden = false;
-};
+    editButton.onclick = () => {
+      $("expenseId").value = expense.id;
+      $("expenseTitle").value = expense.title;
+      $("expenseCategory").value = expense.category;
+      $("expenseAmount").value = expense.amount;
+      $("expenseDate").value = expense.expense_date;
+      $("expensePayment").value = expense.payment_method || "Espèces";
+      $("expenseNotes").value = expense.notes || "";
 
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Supprimer";
+      $("saveExpenseButton").textContent =
+        "Enregistrer les modifications";
+      $("cancelExpenseEdit").hidden = false;
+      $("expenseForm").scrollIntoView({ behavior: "smooth" });
+    };
 
-deleteButton.onclick = async () => {
-  if (!confirm("Supprimer cette dépense ?")) return;
+    // Bouton Supprimer
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Supprimer";
 
-  const { error } = await supabaseClient
-    .from("expenses")
-    .delete()
-    .eq("id", expense.id)
-    .eq("organization_id", currentOrganization.id);
+    deleteButton.onclick = async () => {
+      if (!confirm("Voulez-vous vraiment supprimer cette dépense ?")) {
+        return;
+      }
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+      const { error } = await supabaseClient
+        .from("expenses")
+        .delete()
+        .eq("id", expense.id)
+        .eq("organization_id", currentOrganization.id);
 
-  await loadExpenses();
-  await loadDashboardStats();
-};
+      if (error) {
+        alert("Erreur : " + error.message);
+        return;
+      }
 
-card.append(title, category, amount, date, payment, notes, editButton, deleteButton);
-container.appendChild(card);
+      await loadExpenses();
+      await loadDashboardStats();
+    };
+
+    card.append(
+      title,
+      category,
+      amount,
+      date,
+      payment,
+      notes,
+      editButton,
+      deleteButton
+    );
+
+    container.appendChild(card);
   });
 }
-const editButton = document.createElement("button");
-
-editButton.textContent = "Modifier";
-
-editButton.addEventListener("click", () => {
-  $("expenseId").value = expense.id;
-  $("expenseTitle").value = expense.title;
-  $("expenseCategory").value = expense.category;
-  $("expenseAmount").value = expense.amount;
-  $("expenseDate").value = expense.expense_date;
-  $("expensePayment").value = expense.payment_method || "Espèces";
-  $("expenseNotes").value = expense.notes || "";
-
-  $("saveExpenseButton").textContent = "Enregistrer les modifications";
-  $("cancelExpenseEdit").hidden = false;
-  $("expenseForm").scrollIntoView({ behavior: "smooth" });
-});
-
-const deleteButton = document.createElement("button");
-
-deleteButton.textContent = "Supprimer";
-
-deleteButton.addEventListener("click", async () => {
-  if (!confirm("Voulez-vous vraiment supprimer cette dépense ?")) return;
-
-  const { error } = await supabaseClient
-    .from("expenses")
-    .delete()
-    .eq("id", expense.id)
-    .eq("organization_id", currentOrganization.id);
-
-  if (error) {
-    alert("Erreur : " + error.message);
-    return;
-  }
-
-  await loadExpenses();
-  await loadDashboardStats();
-});
-
-card.append(title, category, amount, date, payment, notes, editButton, deleteButton);
-container.appendChild(card);
 
 // Calcul automatique
 $("saleProduct").addEventListener("change", updateSaleTotal);
