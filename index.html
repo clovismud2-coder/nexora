@@ -58,7 +58,26 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 .panel p{color:var(--muted);line-height:1.7;font-size:14px}
 #clientForm,#productForm{max-width:550px;margin:20px 0}
 #clientForm button,#productForm button{width:100%}
-#clientList,#productList{margin-top:15px}
+#clientList,#productList{margin-top:15px} 
+.activity-item {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-item:last-child {
+  border-bottom: 0;
+}
+
+.activity-item strong,
+.activity-item small {
+  display: block;
+}
+
+.activity-item small {
+  color: var(--muted);
+  margin-top: 5px;
+}
+
 .client-item,.product-item{padding:15px;border:1px solid var(--border);border-radius:8px;margin-top:10px}
 .client-item strong,.product-item strong{display:block;margin-bottom:6px}
 .client-item small,.product-item small{color:var(--muted);line-height:1.7}
@@ -257,22 +276,51 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
     <h3 class="section-title">Vue générale</h3>
 
-    <section class="stats">
-      <div class="stat">
-        <span>Clients</span>
-        <h3 id="clientCount">0</h3>
-        <small>Clients enregistrés</small>
-      </div>
-      <div class="stat">
-        <span>Produits / Services</span>
-        <h3 id="productCount">0</h3>
-        <small>Articles enregistrés</small>
-      </div>
-      <div class="stat">
-  <span>Ventes</span>
-  <h3 id="salesCount">0</h3>
-  <small>Transactions réalisées</small>
-</div>
+<section class="stats">
+  <div class="stat">
+    <span>Clients</span>
+    <h3 id="clientCount">0</h3>
+    <small>Clients enregistrés</small>
+  </div>
+
+  <div class="stat">
+    <span>Produits / Services</span>
+    <h3 id="productCount">0</h3>
+    <small>Articles enregistrés</small>
+  </div>
+
+  <div class="stat">
+    <span>Ventes</span>
+    <h3 id="salesCount">0</h3>
+    <small>Transactions réalisées</small>
+  </div>
+
+  <div class="stat">
+    <span>Chiffre d'affaires</span>
+    <h3 id="revenueTotal">0 CDF</h3>
+    <small>Ventes réalisées</small>
+  </div>
+
+  <div class="stat">
+    <span>Total des dépenses</span>
+    <h3 id="dashboardExpensesTotal">0 CDF</h3>
+    <small>Dépenses enregistrées</small>
+  </div>
+
+  <div class="stat">
+    <span>Bénéfice estimé</span>
+    <h3 id="estimatedProfit">0 CDF</h3>
+    <small>Chiffre d'affaires − dépenses</small>
+  </div>
+</section>
+
+<section class="panel">
+  <h3 class="section-title">Activité récente</h3>
+  <div id="recentActivityList">
+    Chargement de l'activité...
+  </div>
+</section>
+
 <div class="stat">
   <span>Chiffre d'affaires</span>
   <h3 id="revenueTotal">0 CDF</h3>
