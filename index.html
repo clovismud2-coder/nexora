@@ -1121,7 +1121,8 @@ if (error) throw error;
     message.textContent = "Dépense enregistrée avec succès !";
     message.className = "message success";
 
-    this.reset();
+    this.reset();$("expenseId").value = "";
+$("cancelExpenseEdit").hidden = true;
 
     await loadExpenses();
     await loadDashboardStats();
