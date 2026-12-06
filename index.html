@@ -1057,7 +1057,50 @@ $("expenseForm").addEventListener("submit", async function(event) {
     const { data: userData, error: userError } =
       await supabaseClient.auth.getUser();
 
-    if (userError) throw userError;
+    if (userError) throw userError;const expenseId = $("expenseId").value;
+
+let error;
+
+if (expenseId) {
+  const result = await supabaseClient
+    .from("expenses")
+    .update({
+      title,
+      category,
+      amount,
+      expense_date: expenseDate,
+      payment_method: payment,
+      notes: notes || null
+    })
+    .eq("id", expenseId)
+    .eq("organization_id", currentOrganization.id);
+
+  error = result.error;
+
+} else {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError) throw userError;
+  if (!userData.user) throw new Error("Utilisateur non connecté.");
+
+  const result = await supabaseClient
+    .from("expenses")
+    .insert({
+      organization_id: currentOrganization.id,
+      created_by: userData.user.id,
+      title,
+      category,
+      amount,
+      expense_date: expenseDate,
+      payment_method: payment,
+      notes: notes || null
+    });
+
+  error = result.error;
+}
+
+if (error) throw error;
     if (!userData.user) throw new Error("Utilisateur non connecté.");
 
     const { error } = await supabaseClient
