@@ -622,7 +622,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   <h3 style="margin-top:25px">Liste des tâches</h3>
 
   <div id="tasksList">
-    Chargement des tâches...
+    Chargement des tâches...m
   </div>
 </section>
 
@@ -645,7 +645,7 @@ function taskEscapeHTML(value) {
 
 
 // CHARGER LES TACHES
-async function loadTasks() {
+window.loadTasks = async function loadTasks() {
   const container = $("tasksList");
 
   if (!currentOrganization) {
@@ -724,7 +724,7 @@ async function loadTasks() {
       </div>
     `;
   }).join("");
-}
+};
 
 
 // REINITIALISER LE FORMULAIRE
