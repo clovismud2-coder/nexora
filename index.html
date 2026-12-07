@@ -626,6 +626,251 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   </div>
 </section>
 
+// ================================
+// GESTION DES TACHES ET RAPPELS
+// ================================
+
+let tasksCache = [];
+
+// Sécuriser les textes affichés dans la liste
+function taskEscapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+
+// CHARGER LES TACHES
+async function loadTasks() {
+  const container = $("tasksList");
+
+  if (!currentOrganization) {
+    container.textContent = "Aucune entreprise sélectionnée.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("tasks")
+    .select("*")
+    .eq("organization_id", currentOrganization.id)
+    .order("due_date", { ascending: true });
+
+  if (error) {
+    console.error("Erreur chargement tâches :", error);
+    container.textContent = "Impossible de charger les tâches.";
+    return;
+  }
+
+  tasksCache = data || [];
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const completed = tasksCache.filter(task => task.completed).length;
+
+  const overdue = tasksCache.filter(task =>
+    !task.completed && task.due_date && task.due_date < today
+  ).length;
+
+  $("tasksTotal").textContent = tasksCache.length;
+  $("tasksCompleted").textContent = completed;
+  $("tasksOverdue").textContent = overdue;
+
+  if (tasksCache.length === 0) {
+    container.innerHTML = "<p>Aucune tâche enregistrée pour le moment.</p>";
+    return;
+  }
+
+  container.innerHTML = tasksCache.map(task => {
+    const isOverdue =
+      !task.completed && task.due_date && task.due_date < today;
+
+    const dateText = task.due_date
+      ? new Date(task.due_date + "T00:00:00").toLocaleDateString("fr-FR")
+      : "Aucune date";
+
+    return `
+      <div class="task-item" style="padding:15px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px;">
+        <h4 style="${task.completed ? "text-decoration:line-through;" : ""}">
+          ${taskEscapeHTML(task.title)}
+        </h4>
+
+        <p>Date d'échéance : ${dateText}</p>
+
+        <p>
+          ${task.completed
+            ? "Terminée"
+            : isOverdue
+              ? "En retard"
+              : "En cours"}
+        </p>
+
+        <button type="button" data-task-action="toggle" data-task-id="${task.id}">
+          ${task.completed ? "Réouvrir" : "Terminer"}
+        </button>
+
+        <button type="button" data-task-action="edit" data-task-id="${task.id}">
+          Modifier
+        </button>
+
+        ${["owner", "admin"].includes(currentRole) ? `
+          <button type="button" data-task-action="delete" data-task-id="${task.id}">
+            Supprimer
+          </button>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+
+// REINITIALISER LE FORMULAIRE
+function resetTaskForm() {
+  $("taskForm").reset();
+  $("taskId").value = "";
+  $("saveTaskButton").textContent = "Enregistrer la tâche";
+  $("cancelTaskEdit").hidden = true;
+}
+
+
+// ENREGISTRER OU MODIFIER UNE TACHE
+async function saveTask(event) {
+  event.preventDefault();
+
+  if (!currentOrganization || !currentUser) {
+    showMessage("taskMessage", "Aucune entreprise sélectionnée.", "error");
+    return;
+  }
+
+  const taskId = $("taskId").value;
+
+  const taskData = {
+    title: $("taskTitle").value.trim(),
+    due_date: $("taskDate").value
+  };
+
+  if (!taskData.title || !taskData.due_date) {
+    showMessage("taskMessage", "Veuillez remplir tous les champs.", "error");
+    return;
+  }
+
+  let result;
+
+  if (taskId) {
+    result = await supabaseClient
+      .from("tasks")
+      .update(taskData)
+      .eq("id", taskId)
+      .eq("organization_id", currentOrganization.id);
+  } else {
+    result = await supabaseClient
+      .from("tasks")
+      .insert({
+        ...taskData,
+        organization_id: currentOrganization.id,
+        created_by: currentUser.id
+      });
+  }
+
+  if (result.error) {
+    console.error("Erreur enregistrement tâche :", result.error);
+    showMessage("taskMessage", result.error.message, "error");
+    return;
+  }
+
+  showMessage(
+    "taskMessage",
+    taskId ? "Tâche modifiée avec succès !" : "Tâche enregistrée avec succès !",
+    "success"
+  );
+
+  resetTaskForm();
+  await loadTasks();
+}
+
+
+// MODIFIER UNE TACHE
+function editTask(taskId) {
+  const task = tasksCache.find(item => item.id === taskId);
+  if (!task) return;
+
+  $("taskId").value = task.id;
+  $("taskTitle").value = task.title;
+  $("taskDate").value = task.due_date || "";
+
+  $("saveTaskButton").textContent = "Enregistrer les modifications";
+  $("cancelTaskEdit").hidden = false;
+
+  $("taskForm").scrollIntoView({ behavior: "smooth" });
+}
+
+
+// TERMINER OU REOUVRIR UNE TACHE
+async function toggleTask(taskId) {
+  const task = tasksCache.find(item => item.id === taskId);
+  if (!task) return;
+
+  const { error } = await supabaseClient
+    .from("tasks")
+    .update({ completed: !task.completed })
+    .eq("id", taskId)
+    .eq("organization_id", currentOrganization.id);
+
+  if (error) {
+    console.error("Erreur modification tâche :", error);
+    showMessage("taskMessage", error.message, "error");
+    return;
+  }
+
+  await loadTasks();
+}
+
+
+// SUPPRIMER UNE TACHE
+async function deleteTask(taskId) {
+  if (!["owner", "admin"].includes(currentRole)) {
+    showMessage("taskMessage", "Vous n'avez pas l'autorisation de supprimer cette tâche.", "error");
+    return;
+  }
+
+  if (!confirm("Voulez-vous vraiment supprimer cette tâche ?")) return;
+
+  const { error } = await supabaseClient
+    .from("tasks")
+    .delete()
+    .eq("id", taskId)
+    .eq("organization_id", currentOrganization.id);
+
+  if (error) {
+    console.error("Erreur suppression tâche :", error);
+    showMessage("taskMessage", error.message, "error");
+    return;
+  }
+
+  await loadTasks();
+}
+
+
+// EVENEMENTS DU MODULE TACHES
+$("taskForm").addEventListener("submit", saveTask);
+
+$("cancelTaskEdit").addEventListener("click", resetTaskForm);
+
+$("tasksList").addEventListener("click", event => {
+  const button = event.target.closest("button[data-task-action]");
+  if (!button) return;
+
+  const taskId = button.dataset.taskId;
+  const action = button.dataset.taskAction;
+
+  if (action === "toggle") toggleTask(taskId);
+  if (action === "edit") editTask(taskId);
+  if (action === "delete") deleteTask(taskId);
+});
+
     <div class="footer">
       © 2026 NEXORA — Universal Business Management System
     </div>
@@ -1380,6 +1625,7 @@ async function enterApplication(user) {
     populateSaleProducts();
     await loadSales();
     await loadExpenses();
+    await loadTasks();
 await loadDashboardStats();
 await loadRecentActivity();
 updateSaleTotal();
