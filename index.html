@@ -1179,6 +1179,7 @@ $("saleForm").addEventListener("submit", async function(event) {
     populateSaleProducts();
     await loadSales();
 await loadDashboardStats();
+    await loadRecentActivity();
 updateSaleTotal();
 
   } catch (error) {
@@ -1278,6 +1279,7 @@ $("expenseForm").addEventListener("submit", async function(event) {
 
     await loadExpenses();
     await loadDashboardStats();
+    await loadRecentActivity();
 
   } catch (error) {
     message.textContent = "Erreur : " + error.message;
@@ -1319,8 +1321,9 @@ async function enterApplication(user) {
     populateSaleProducts();
     await loadSales();
     await loadExpenses();
-    await loadDashboardStats();
-    updateSaleTotal();
+await loadDashboardStats();
+await loadRecentActivity();
+updateSaleTotal();
     
 
   } catch (error) {
