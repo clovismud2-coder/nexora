@@ -778,22 +778,38 @@ function updateSaleTotal() {
       ? (Number(product.price) * quantity).toLocaleString("fr-FR")
       : "0";
 }
+
 // ACTUALISER LES STATISTIQUES DU TABLEAU DE BORD
 async function loadDashboardStats() {
   if (!currentOrganization) return;
 
-  const { data, error } = await supabaseClient
-    .from("sales")
-    .select("total_amount")
-    .eq("organization_id", currentOrganization.id)
-    .eq("status", "completed");
+  const organizationId = currentOrganization.id;
 
-  if (error) {
-    console.error("Erreur statistiques :", error.message);
+  const [salesResult, expensesResult] = await Promise.all([
+    supabaseClient
+      .from("sales")
+      .select("total_amount")
+      .eq("organization_id", organizationId)
+      .eq("status", "completed"),
+
+    supabaseClient
+      .from("expenses")
+      .select("amount")
+      .eq("organization_id", organizationId)
+  ]);
+
+  if (salesResult.error) {
+    console.error("Erreur ventes :", salesResult.error.message);
     return;
   }
 
-  const sales = data || [];
+  if (expensesResult.error) {
+    console.error("Erreur dépenses :", expensesResult.error.message);
+    return;
+  }
+
+  const sales = salesResult.data || [];
+  const expenses = expensesResult.data || [];
 
   const totalSales = sales.length;
 
@@ -802,12 +818,103 @@ async function loadDashboardStats() {
     0
   );
 
+  const totalExpenses = expenses.reduce(
+    (sum, expense) => sum + Number(expense.amount || 0),
+    0
+  );
+
+  const estimatedProfit = totalRevenue - totalExpenses;
+
   $("salesCount").textContent =
     totalSales.toLocaleString("fr-FR");
 
   $("revenueTotal").textContent =
     totalRevenue.toLocaleString("fr-FR") + " CDF";
+
+  $("dashboardExpensesTotal").textContent =
+    totalExpenses.toLocaleString("fr-FR") + " CDF";
+
+  $("estimatedProfit").textContent =
+    estimatedProfit.toLocaleString("fr-FR") + " CDF";
 }
+
+// CHARGER LES ACTIVITÉS RÉCENTES
+async function loadRecentActivity() {
+  const container = $("recentActivityList");
+
+  if (!currentOrganization) return;
+
+  container.textContent = "Chargement des activités...";
+
+  const organizationId = currentOrganization.id;
+
+  const [salesResult, expensesResult] = await Promise.all([
+    supabaseClient
+      .from("sales")
+      .select("total_amount, created_at")
+      .eq("organization_id", organizationId)
+      .order("created_at", { ascending: false })
+      .limit(5),
+
+    supabaseClient
+      .from("expenses")
+      .select("title, amount, expense_date, created_at")
+      .eq("organization_id", organizationId)
+      .order("created_at", { ascending: false })
+      .limit(5)
+  ]);
+
+  if (salesResult.error || expensesResult.error) {
+    container.textContent = "Impossible de charger les activités.";
+    console.error(salesResult.error || expensesResult.error);
+    return;
+  }
+
+  const activities = [
+    ...(salesResult.data || []).map(item => ({
+      type: "Vente",
+      description: "Nouvelle vente enregistrée",
+      amount: Number(item.total_amount || 0),
+      date: item.created_at
+    })),
+
+    ...(expensesResult.data || []).map(item => ({
+      type: "Dépense",
+      description: item.title,
+      amount: Number(item.amount || 0),
+      date: item.created_at
+    }))
+  ];
+
+  activities.sort(
+    (a, b) => new Date(b.date) - new Date(a.date)
+  );
+
+  container.replaceChildren();
+
+  if (!activities.length) {
+    container.textContent = "Aucune activité récente.";
+    return;
+  }
+
+  activities.slice(0, 8).forEach(activity => {
+    const item = document.createElement("div");
+    item.className = "activity-item";
+
+    const title = document.createElement("strong");
+    title.textContent = activity.type + " : " + activity.description;
+
+    const details = document.createElement("small");
+    details.textContent =
+      activity.amount.toLocaleString("fr-FR") +
+      " CDF • " +
+      new Date(activity.date).toLocaleString("fr-FR");
+
+    item.append(title, details);
+    container.appendChild(item);
+  });
+}
+
 // Charger l'historique des ventes
 async function loadSales() {
   const container = $("salesList");
