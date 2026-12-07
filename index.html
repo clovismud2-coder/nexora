@@ -562,6 +562,70 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   <div id="expensesList">Chargement des dépenses...</div>
 </section>
 
+<!-- GESTION DES TACHES ET RAPPELS -->
+<section class="panel" id="tasks-page">
+  <h2 class="section-title">Tâches et rappels</h2>
+  <p>Organisez et suivez les activités de votre entreprise.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span>Total des tâches</span>
+      <h3 id="tasksTotal">0</h3>
+      <small>Tâches enregistrées</small>
+    </div>
+
+    <div class="stat">
+      <span>Tâches terminées</span>
+      <h3 id="tasksCompleted">0</h3>
+      <small>Travail accompli</small>
+    </div>
+
+    <div class="stat">
+      <span>Tâches en retard</span>
+      <h3 id="tasksOverdue">0</h3>
+      <small>À traiter rapidement</small>
+    </div>
+  </div>
+
+  <h3>Nouvelle tâche</h3>
+
+  <form id="taskForm">
+    <input type="hidden" id="taskId">
+
+    <label for="taskTitle">Nom de la tâche</label>
+    <input
+      type="text"
+      id="taskTitle"
+      required
+      placeholder="Exemple : Commander les marchandises"
+    >
+
+    <label for="taskDate">Date d'échéance</label>
+    <input type="date" id="taskDate" required>
+
+    <button type="submit" id="saveTaskButton">
+      Enregistrer la tâche
+    </button>
+
+    <button
+      type="button"
+      id="cancelTaskEdit"
+      class="cancel-button"
+      hidden
+    >
+      Annuler la modification
+    </button>
+
+    <div id="taskMessage" class="message" role="status"></div>
+  </form>
+
+  <h3 style="margin-top:25px">Liste des tâches</h3>
+
+  <div id="tasksList">
+    Chargement des tâches...
+  </div>
+</section>
+
     <div class="footer">
       © 2026 NEXORA — Universal Business Management System
     </div>
