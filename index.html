@@ -832,7 +832,6 @@ async function loadDashboardStats() {
   $("estimatedProfit").textContent =
     estimatedProfit.toLocaleString("fr-FR") + " CDF";
 }
-
 // CHARGER LES ACTIVITÉS RÉCENTES
 async function loadRecentActivity() {
   const container = $("recentActivityList");
@@ -909,6 +908,7 @@ async function loadRecentActivity() {
     container.appendChild(item);
   });
 }
+
 
 // Charger l'historique des ventes
 async function loadSales() {
