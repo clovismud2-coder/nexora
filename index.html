@@ -1705,6 +1705,11 @@ $("registerForm").addEventListener("submit", async function(event) {
 });
 
 // CONNEXION
+ console.log("NEXORA : initialisation du bouton connexion");
+
+$("loginButton").addEventListener("click", function() {
+  console.log("NEXORA : clic sur Se connecter détecté");
+}); 
 $("loginForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
