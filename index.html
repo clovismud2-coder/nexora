@@ -1630,21 +1630,25 @@ async function enterApplication(user) {
 await loadDashboardStats();
 await loadRecentActivity();
 updateSaleTotal();
-    
-
   } catch (error) {
-    console.error("Erreur organisation :", error);
+    console.error("Chargement NEXORA :", error);
 
     currentOrganization = null;
     currentRole = null;
 
+    showAuth("login");
+
     showMessage(
-      "clientMessage",
-      "Accès non finalisé : " + error.message,
+      "authMessage",
+      "Connexion réussie, mais accès à l'entreprise impossible : " + error.message,
       "error"
     );
   }
 }
+
+    
+
+ 
 
 // INSCRIPTION
 $("registerForm").addEventListener("submit", async function(event) {
