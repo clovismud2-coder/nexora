@@ -765,7 +765,6 @@ window.loadTasks = async function loadTasks() {
   }).join("");
 };
 
-
 // REINITIALISER LE FORMULAIRE
 function resetTaskForm() {
   $("taskForm").reset();
@@ -909,6 +908,7 @@ $("tasksList").addEventListener("click", event => {
   if (action === "edit") editTask(taskId);
   if (action === "delete") deleteTask(taskId);
 });
+
 
 // MESSAGES
 function showMessage(id, message, type="") {
