@@ -1375,6 +1375,11 @@ async function loadExpenses() {
     const notes = document.createElement("p");
     notes.textContent = expense.notes || "";
 
+    card.append(title, category, amount, date, payment, notes);
+
+    container.appendChild(card);
+  });
+}
     // Bouton Modifier
     const editButton = document.createElement("button");
     editButton.type = "button";
