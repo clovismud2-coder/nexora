@@ -643,6 +643,29 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 "use strict";
 
 // ================================
+// INITIALISATION PRINCIPALE NEXORA
+// ================================
+
+const SUPABASE_URL = "https://lsvndmreavblrezsuuiw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VKurwyGLNtrUAQ1i2YH0hw_2GOhItTQ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentOrganization = null;
+let currentRole = null;
+let productsCache = [];
+let clientsCache = [];
+
+let pendingInvitationId =
+  new URLSearchParams(window.location.search).get("invite");
+
+// ================================
 // GESTION DES TACHES ET RAPPELS
 // ================================
 
@@ -886,23 +909,6 @@ $("tasksList").addEventListener("click", event => {
   if (action === "edit") editTask(taskId);
   if (action === "delete") deleteTask(taskId);
 });
-const SUPABASE_URL = "https://lsvndmreavblrezsuuiw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_VKurwyGLNtrUAQ1i2YH0hw_2GOhItTQ";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let currentOrganization = null;
-let currentRole = null;
-let productsCache = [];
-let clientsCache = [];
-let pendingInvitationId =
-  new URLSearchParams(window.location.search).get("invite");
 
 // MESSAGES
 function showMessage(id, message, type="") {
@@ -1701,6 +1707,61 @@ $("registerForm").addEventListener("submit", async function(event) {
   } finally {
     button.disabled = false;
     button.textContent = "Créer mon compte";
+  }
+});
+
+// ================================
+// CONNEXION À NEXORA
+// ================================
+
+$("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  const button = $("loginButton");
+
+  if (!email || !password) {
+    showMessage(
+      "authMessage",
+      "Veuillez saisir votre adresse e-mail et votre mot de passe.",
+      "error"
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Connexion en cours...";
+
+  showMessage("authMessage", "");
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Impossible de récupérer votre compte.");
+    }
+
+    await enterApplication(data.user);
+
+  } catch (error) {
+    console.error("Erreur de connexion :", error);
+
+    showMessage(
+      "authMessage",
+      "Connexion impossible : " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Se connecter";
   }
 });
 
