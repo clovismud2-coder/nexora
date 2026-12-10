@@ -1173,7 +1173,21 @@ async function loadDashboardStats() {
   );
 
   const estimatedProfit = totalRevenue - totalExpenses;
+// ACTUALISER LES STATISTIQUES DES RAPPORTS
+$("reportRevenue").textContent =
+  totalRevenue.toLocaleString("fr-FR") + " CDF";
 
+$("reportExpenses").textContent =
+  totalExpenses.toLocaleString("fr-FR") + " CDF";
+
+$("reportProfit").textContent =
+  estimatedProfit.toLocaleString("fr-FR") + " CDF";
+
+$("reportSalesCount").textContent =
+  totalSales.toLocaleString("fr-FR");
+
+$("reportMessage").textContent =
+  "Rapport actualisé avec les données de votre entreprise.";
   $("salesCount").textContent =
     totalSales.toLocaleString("fr-FR");
 
