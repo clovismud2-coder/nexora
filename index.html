@@ -1200,6 +1200,23 @@ $("reportMessage").textContent =
   $("estimatedProfit").textContent =
     estimatedProfit.toLocaleString("fr-FR") + " CDF";
 }
+  // BOUTON D'ACTUALISATION DES RAPPORTS
+$("refreshReports").addEventListener("click", async function () {
+  if (!currentOrganization) {
+    $("reportMessage").textContent = "Aucune entreprise sélectionnée.";
+    return;
+  }
+
+  this.disabled = true;
+  this.textContent = "Actualisation...";
+
+  try {
+    await loadDashboardStats();
+  } finally {
+    this.disabled = false;
+    this.textContent = "Actualiser les rapports";
+  }
+});
 // CHARGER LES ACTIVITÉS RÉCENTES
 async function loadRecentActivity() {
   const container = $("recentActivityList");
