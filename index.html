@@ -2690,6 +2690,79 @@ async function initializeApp() {
 }
 
 initializeApp();
+  
+// =====================================
+// RAPPORTS DE L'ENTREPRISE NEXORA
+// =====================================
+
+window.loadReports = async function loadReports() {
+  if (!currentOrganization) return;
+
+  const revenueElement = $("reportRevenue");
+  const expensesElement = $("reportExpenses");
+  const profitElement = $("reportProfit");
+  const salesCountElement = $("reportSalesCount");
+  const messageElement = $("reportMessage");
+
+  messageElement.textContent = "Chargement des rapports...";
+
+  try {
+    const [salesResult, expensesResult] = await Promise.all([
+      supabaseClient
+        .from("sales")
+        .select("total_amount")
+        .eq("organization_id", currentOrganization.id)
+        .eq("status", "completed"),
+
+      supabaseClient
+        .from("expenses")
+        .select("amount")
+        .eq("organization_id", currentOrganization.id)
+    ]);
+
+    if (salesResult.error) throw salesResult.error;
+    if (expensesResult.error) throw expensesResult.error;
+
+    const totalRevenue = (salesResult.data || [])
+      .reduce((sum, sale) => sum + Number(sale.total_amount || 0), 0);
+
+    const totalExpenses = (expensesResult.data || [])
+      .reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
+
+    const profit = totalRevenue - totalExpenses;
+    const salesCount = (salesResult.data || []).length;
+
+    revenueElement.textContent =
+      totalRevenue.toLocaleString("fr-FR") + " CDF";
+
+    expensesElement.textContent =
+      totalExpenses.toLocaleString("fr-FR") + " CDF";
+
+    profitElement.textContent =
+      profit.toLocaleString("fr-FR") + " CDF";
+
+    salesCountElement.textContent =
+      salesCount.toLocaleString("fr-FR");
+
+    messageElement.textContent =
+      "Votre entreprise a réalisé " +
+      salesCount.toLocaleString("fr-FR") +
+      " vente(s). Le bénéfice estimé est de " +
+      profit.toLocaleString("fr-FR") +
+      " CDF.";
+
+  } catch (error) {
+    console.error("Erreur rapports NEXORA :", error);
+    messageElement.textContent =
+      "Impossible de charger les rapports : " + error.message;
+  }
+};
+
+// Bouton actualiser les rapports
+$("refreshReports").addEventListener("click", function() {
+  window.loadReports();
+});
+
 </script>
 
 </body>
