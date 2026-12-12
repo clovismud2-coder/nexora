@@ -762,13 +762,74 @@ function loadSettings() {
 
   $("settingsBusinessName").textContent =
     currentOrganization.name || "Non renseigné";
-
+  $("settingsBusinessNameInput").value =
+  currentOrganization.name || "";
   $("settingsUserName").textContent =
     currentUser.user_metadata?.full_name || "Non renseigné";
 
   $("settingsUserEmail").textContent =
     currentUser.email || "Non renseigné";
 }
+
+// MODIFIER LE NOM DE L'ENTREPRISE
+$("settingsBusinessForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const newName = $("settingsBusinessNameInput").value.trim();
+  const message = $("settingsBusinessMessage");
+  const button = $("saveBusinessNameButton");
+
+  if (!currentOrganization || !currentUser) {
+    message.textContent = "Entreprise non chargée.";
+    message.className = "message error";
+    return;
+  }
+
+  if (!newName) {
+    message.textContent = "Veuillez saisir un nom d'entreprise.";
+    message.className = "message error";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("organizations")
+      .update({ name: newName })
+      .eq("id", currentOrganization.id)
+      .select("id,name")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error("Modification non autorisée ou entreprise introuvable.");
+    }
+
+    currentOrganization.name = data.name;
+
+    $("settingsBusinessName").textContent = data.name;
+    $("settingsBusinessNameInput").value = data.name;
+
+    $("companyLabel").textContent =
+      "Entreprise : " + data.name +
+      " | Rôle : " + currentRole;
+
+    message.textContent = "Nom de l'entreprise modifié avec succès !";
+    message.className = "message success";
+
+  } catch (error) {
+    message.textContent = "Erreur : " + error.message;
+    message.className = "message error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer les modifications";
+  }
+});
 
 // Sécuriser les textes affichés dans la liste
 function taskEscapeHTML(value) {
