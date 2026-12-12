@@ -927,6 +927,53 @@ $("settingsUserForm").addEventListener("submit", async function(event) {
     button.textContent = "Enregistrer mon nom";
   }
 });
+  
+// MODIFIER L'ADRESSE E-MAIL DU RESPONSABLE
+$("settingsEmailForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const newEmail = $("settingsEmailInput").value.trim();
+  const message = $("settingsEmailMessage");
+  const button = $("saveEmailButton");
+
+  if (!currentUser || !newEmail) {
+    message.textContent = "Veuillez saisir une adresse e-mail valide.";
+    message.className = "message error";
+    return;
+  }
+
+  if (newEmail.toLowerCase() === currentUser.email.toLowerCase()) {
+    message.textContent = "Cette adresse e-mail est déjà utilisée.";
+    message.className = "message error";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Envoi en cours...";
+  message.textContent = "";
+
+  try {
+    const { error } = await supabaseClient.auth.updateUser({
+      email: newEmail
+    });
+
+    if (error) throw error;
+
+    message.textContent =
+      "Demande envoyée ! Consultez vos boîtes e-mail pour confirmer le changement d'adresse.";
+
+    message.className = "message success";
+
+  } catch (error) {
+    message.textContent = "Erreur : " + error.message;
+    message.className = "message error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Modifier mon adresse e-mail";
+  }
+});
+
 
 
 // Sécuriser les textes affichés dans la liste
