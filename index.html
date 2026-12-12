@@ -731,6 +731,19 @@ let pendingInvitationId =
 // ================================
 
 let tasksCache = [];
+  // CHARGER LES INFORMATIONS DES PARAMÈTRES
+function loadSettings() {
+  if (!currentOrganization || !currentUser) return;
+
+  $("settingsBusinessName").textContent =
+    currentOrganization.name || "Non renseigné";
+
+  $("settingsUserName").textContent =
+    currentUser.user_metadata?.full_name || "Non renseigné";
+
+  $("settingsUserEmail").textContent =
+    currentUser.email || "Non renseigné";
+}
 
 // Sécuriser les textes affichés dans la liste
 function taskEscapeHTML(value) {
@@ -1720,7 +1733,7 @@ async function enterApplication(user) {
     $("companyLabel").textContent =
       "Entreprise : " + currentOrganization.name +
       " | Rôle : " + currentRole;
-
+    loadSettings();
     await loadCustomers();
     await loadProducts();
 
