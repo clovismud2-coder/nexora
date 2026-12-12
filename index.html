@@ -672,6 +672,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
   </div>
   
+
 <!-- PARAMÈTRES NEXORA -->
 <section class="panel" id="settings-page">
   <h2 class="section-title">Paramètres</h2>
@@ -679,7 +680,30 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
   <div class="card">
     <h3>Informations de l'entreprise</h3>
-    <p>Nom de l'entreprise : <strong id="settingsBusinessName">Chargement...</strong></p>
+
+    <p>
+      Nom actuel :
+      <strong id="settingsBusinessName">Chargement...</strong>
+    </p>
+
+    <form id="settingsBusinessForm">
+      <label for="settingsBusinessNameInput">
+        Nouveau nom de l'entreprise
+      </label>
+
+      <input
+        type="text"
+        id="settingsBusinessNameInput"
+        placeholder="Entrez le nom de votre entreprise"
+        required
+      >
+
+      <button type="submit" id="saveBusinessNameButton">
+        Enregistrer les modifications
+      </button>
+
+      <p id="settingsBusinessMessage" class="message"></p>
+    </form>
   </div>
 
   <div class="card">
@@ -693,6 +717,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     <p>Langue de l'application : Français / English</p>
   </div>
 </section>
+
 
 </main>
 </div>
