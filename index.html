@@ -818,9 +818,9 @@ function loadSettings() {
 
   $("settingsUserEmail").textContent =
     currentUser.email || "Non renseigné";
-}
-  $("settingsEmailInput").value = currentUser.email || "";
 
+  $("settingsEmailInput").value = currentUser.email || "";
+}
 // MODIFIER LE NOM DE L'ENTREPRISE
 $("settingsBusinessForm").addEventListener("submit", async function(event) {
   event.preventDefault();
