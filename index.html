@@ -930,7 +930,10 @@ $("settingsUserForm").addEventListener("submit", async function(event) {
 });
   
 // MODIFIER L'ADRESSE E-MAIL DU RESPONSABLE
-$("settingsEmailForm").addEventListener("submit", async function(event) {
+const settingsEmailForm = $("settingsEmailForm");
+
+if (settingsEmailForm) {
+  settingsEmailForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const newEmail = $("settingsEmailInput").value.trim();
@@ -974,7 +977,7 @@ $("settingsEmailForm").addEventListener("submit", async function(event) {
     button.textContent = "Modifier mon adresse e-mail";
   }
 });
-
+}
 
 
 // Sécuriser les textes affichés dans la liste
