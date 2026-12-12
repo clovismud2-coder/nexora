@@ -706,11 +706,38 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     </form>
   </div>
 
-  <div class="card">
-    <h3>Compte utilisateur</h3>
-    <p>Nom : <strong id="settingsUserName">Chargement...</strong></p>
-    <p>Email : <strong id="settingsUserEmail">Chargement...</strong></p>
-  </div>
+<div class="card">
+  <h3>Compte utilisateur</h3>
+
+  <p>Nom actuel :
+    <strong id="settingsUserName">Chargement...</strong>
+  </p>
+
+  <p>Email :
+    <strong id="settingsUserEmail">Chargement...</strong>
+  </p>
+
+  <form id="settingsUserForm">
+    <label for="settingsUserNameInput">
+      Nouveau nom du responsable
+    </label>
+
+    <input
+      type="text"
+      id="settingsUserNameInput"
+      placeholder="Entrez votre nom"
+      required
+    >
+
+    <button type="submit" id="saveUserNameButton">
+      Enregistrer mon nom
+    </button>
+
+    <p id="settingsUserMessage" class="message"></p>
+  </form>
+</div>
+
+  
 
   <div class="card">
     <h3>Préférences</h3>
