@@ -793,6 +793,8 @@ function loadSettings() {
   currentOrganization.name || "";
   $("settingsUserName").textContent =
     currentUser.user_metadata?.full_name || "Non renseigné";
+  $("settingsUserNameInput").value =
+  currentUser.user_metadata?.full_name || "";
 
   $("settingsUserEmail").textContent =
     currentUser.email || "Non renseigné";
@@ -857,6 +859,55 @@ $("settingsBusinessForm").addEventListener("submit", async function(event) {
     button.textContent = "Enregistrer les modifications";
   }
 });
+  
+// MODIFIER LE NOM DU RESPONSABLE
+$("settingsUserForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const newName = $("settingsUserNameInput").value.trim();
+  const message = $("settingsUserMessage");
+  const button = $("saveUserNameButton");
+
+  if (!currentUser || !newName) {
+    message.textContent = "Veuillez saisir un nom valide.";
+    message.className = "message error";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await supabaseClient.auth.updateUser({
+      data: {
+        full_name: newName
+      }
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    $("settingsUserName").textContent =
+      currentUser.user_metadata?.full_name || newName;
+
+    $("settingsUserNameInput").value =
+      currentUser.user_metadata?.full_name || newName;
+
+    message.textContent = "Votre nom a été modifié avec succès !";
+    message.className = "message success";
+
+  } catch (error) {
+    message.textContent = "Erreur : " + error.message;
+    message.className = "message error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer mon nom";
+  }
+});
+
 
 // Sécuriser les textes affichés dans la liste
 function taskEscapeHTML(value) {
