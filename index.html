@@ -959,7 +959,44 @@ function applyLanguage() {
     selector.value = currentLanguage;
   }
 
-}
+  // TRADUCTION DU TABLEAU DE BORD
+
+  const dashboardElements = {
+    dashboardTitle: language.dashboardTitle,
+    welcomeTitle: language.welcomeTitle,
+    welcomeDescription: language.welcomeDescription
+  };
+
+  Object.keys(dashboardElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.textContent = dashboardElements[id];
+    }
+  });  const dashboardTexts = {
+    "Vue générale": language.overview,
+    "Clients enregistrés": language.registeredClients,
+    "Articles enregistrés": language.registeredItems,
+    "Transactions réalisées": language.completedTransactions,
+    "Chiffre d'affaires": language.revenue,
+    "Ventes réalisées": language.completedSales,
+    "Total des dépenses": language.totalExpenses,
+    "Bénéfice estimé": language.estimatedProfit,
+    "Activité récente": language.recentActivity,
+    "Activité de l'entreprise": language.businessActivity,
+    "Votre espace est prêt. Commencez par organiser les informations de votre entreprise.":
+      language.businessReady
+  };
+
+  document.querySelectorAll("#dashboard-page, .content").forEach(container => {
+    container.querySelectorAll("h3, span, small, p").forEach(element => {
+      const originalText = element.textContent.trim();
+
+      if (dashboardTexts[originalText]) {
+        element.textContent = dashboardTexts[originalText];
+      }
+    });
+  });}
 
 
 // CHANGER LA LANGUE
