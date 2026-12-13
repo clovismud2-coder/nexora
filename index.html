@@ -3048,7 +3048,7 @@ forgotButton.textContent = "Mot de passe oublié ?";
 forgotButton.style.cssText =
   "display:block;width:100%;background:none;color:#4259d6;margin-top:8px;";
 
-$("loginForm").appendChild(forgotButton);
+$("loginForm").insertAdjacentElement("afterend", forgotButton);
 
 // Formulaire de nouveau mot de passe
 const recoveryForm = document.createElement("form");
