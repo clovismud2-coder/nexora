@@ -881,6 +881,55 @@ const translations = {
 
 let currentLanguage = localStorage.getItem("nexora_language") || "fr";
 
+// APPLIQUER LA LANGUE DE NEXORA
+function applyLanguage() {
+  const language = translations[currentLanguage];
+
+  const menuTranslations = {
+    "dashboard": language.dashboard,
+    "clients": language.clients,
+    "products": language.products,
+    "stock": language.stock,
+    "sales": language.sales,
+    "expenses": language.expenses,
+    "tasks": language.tasks,
+    "reports": language.reports,
+    "settings": language.settings
+  };
+
+  document.querySelectorAll(".sidebar nav a").forEach(link => {
+    const section = link.dataset.section;
+
+    if (menuTranslations[section]) {
+      const icon = link.textContent.trim().match(/^[^\p{L}\p{N}]+/u);
+      link.textContent =
+        (icon ? icon[0] + " " : "") + menuTranslations[section];
+    }
+  });
+
+  const selector = $("appLanguage");
+
+  if (selector) {
+    selector.value = currentLanguage;
+  }
+}
+
+// CHANGER LA LANGUE
+const languageSelector = $("appLanguage");
+
+if (languageSelector) {
+  languageSelector.addEventListener("change", function() {
+    currentLanguage = this.value;
+    localStorage.setItem("nexora_language", currentLanguage);
+    applyLanguage();
+
+    $("languageMessage").textContent =
+      currentLanguage === "fr"
+        ? "Langue modifiée avec succès."
+        : "Language changed successfully.";
+  });
+}
+
   // CHARGER LES INFORMATIONS DES PARAMÈTRES
 function loadSettings() {
   if (!currentOrganization || !currentUser) return;
