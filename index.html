@@ -920,22 +920,33 @@ function applyLanguage() {
   }
 }
 
-
 // CHANGER LA LANGUE
-const languageSelector = $("appLanguage");
+document.addEventListener("change", function(event) {
 
-if (languageSelector) {
-  languageSelector.addEventListener("change", function() {
-    currentLanguage = this.value;
+  if (event.target && event.target.id === "appLanguage") {
+
+    currentLanguage = event.target.value;
+
     localStorage.setItem("nexora_language", currentLanguage);
+
     applyLanguage();
 
-    $("languageMessage").textContent =
-      currentLanguage === "fr"
-        ? "Langue modifiée avec succès."
-        : "Language changed successfully.";
-  });
-}
+    const message = $("languageMessage");
+
+    if (message) {
+      message.textContent =
+        currentLanguage === "fr"
+          ? "Langue modifiée avec succès."
+          : "Language changed successfully.";
+
+      message.className = "message success";
+    }
+  }
+
+});
+
+
+
 
   // CHARGER LES INFORMATIONS DES PARAMÈTRES
 function loadSettings() {
