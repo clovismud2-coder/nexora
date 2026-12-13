@@ -258,7 +258,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
 <main class="main">
   <header class="topbar">
-    <h2>Tableau de bord</h2>
+    <h2 id="dashboardTitle">Tableau de bord</h2>
     <div class="top-actions">
       <select id="language" aria-label="Language">
         <option value="fr">🇫🇷 Français</option>
@@ -271,8 +271,8 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   <div class="content">
 
     <section class="welcome" id="dashboard-page">
-      <h1>Bienvenue sur NEXORA 👋</h1>
-      <p>Votre espace intelligent pour gérer, organiser et développer votre entreprise.</p>
+      <h1 id="welcomeTitle">Bienvenue sur NEXORA 👋</h1>
+<p id="welcomeDescription">Votre espace intelligent pour gérer, organiser et développer votre entreprise.</p>
       <p id="companyLabel"></p>
     </section>
 
@@ -865,6 +865,20 @@ const translations = {
     reports: "Rapports",
     settings: "Paramètres",
     logout: "Déconnexion"
+    dashboardTitle: "Tableau de bord",
+welcomeTitle: "Bienvenue sur NEXORA 👋",
+welcomeDescription: "Votre espace intelligent pour gérer, organiser et développer votre entreprise.",
+overview: "Vue générale",
+registeredClients: "Clients enregistrés",
+registeredItems: "Articles enregistrés",
+completedTransactions: "Transactions réalisées",
+revenue: "Chiffre d'affaires",
+completedSales: "Ventes réalisées",
+totalExpenses: "Total des dépenses",
+estimatedProfit: "Bénéfice estimé",
+recentActivity: "Activité récente",
+businessActivity: "Activité de l'entreprise",
+businessReady: "Votre espace est prêt. Commencez par organiser les informations de votre entreprise."
   },
 
   en: {
@@ -878,6 +892,20 @@ const translations = {
     reports: "Reports",
     settings: "Settings",
     logout: "Logout"
+    dashboardTitle: "Dashboard",
+welcomeTitle: "Welcome to NEXORA 👋",
+welcomeDescription: "Your smart workspace to manage, organize and grow your business.",
+overview: "Overview",
+registeredClients: "Registered customers",
+registeredItems: "Registered items",
+completedTransactions: "Completed transactions",
+revenue: "Revenue",
+completedSales: "Completed sales",
+totalExpenses: "Total expenses",
+estimatedProfit: "Estimated profit",
+recentActivity: "Recent activity",
+businessActivity: "Business activity",
+businessReady: "Your workspace is ready. Start by organizing your business information."
   }
 };
 
