@@ -883,34 +883,46 @@ const translations = {
 
 let currentLanguage = localStorage.getItem("nexora_language") || "fr";
 
-
 // APPLIQUER LA LANGUE DE NEXORA
 function applyLanguage() {
-  const language = translations[currentLanguage];
-
-  if (!language) return;
 
   const menuTranslations = {
-    "dashboard-page": language.dashboard,
-    "clients-page": language.clients,
-    "products-page": language.products,
-    "stock-page": language.stock,
-    "sales-page": language.sales,
-    "expenses-page": language.expenses,
-    "tasks-page": language.tasks,
-    "reports-page": language.reports,
-    "settings-page": language.settings
+
+    fr: {
+      "#dashboard-page": "⌂ Tableau de bord",
+      "#clients-page": "♙ Clients",
+      "#products-page": "▦ Produits / Services",
+      "#stock-page": "▣ Gestion du stock",
+      "#sales-page": "＄ Ventes",
+      "#expenses-page": "Dépenses",
+      "#tasks-page": "✓ Tâches et rappels",
+      "#reports-page": "▤ Rapports",
+      "#settings-page": "⚙ Paramètres"
+    },
+
+    en: {
+      "#dashboard-page": "⌂ Dashboard",
+      "#clients-page": "♙ Customers",
+      "#products-page": "▦ Products / Services",
+      "#stock-page": "▣ Stock management",
+      "#sales-page": "＄ Sales",
+      "#expenses-page": "Expenses",
+      "#tasks-page": "✓ Tasks and reminders",
+      "#reports-page": "▤ Reports",
+      "#settings-page": "⚙ Settings"
+    }
+
   };
 
   document.querySelectorAll(".sidebar nav a").forEach(link => {
-    const sectionId = link.getAttribute("href").replace("#", "");
-    const translatedText = menuTranslations[sectionId];
+
+    const translatedText =
+      menuTranslations[currentLanguage][link.getAttribute("href")];
 
     if (translatedText) {
-      const icon = link.textContent.trim().match(/^[^\p{L}\p{N}]+/u);
-      link.textContent =
-        (icon ? icon[0] + " " : "") + translatedText;
+      link.textContent = translatedText;
     }
+
   });
 
   const selector = $("appLanguage");
@@ -918,7 +930,9 @@ function applyLanguage() {
   if (selector) {
     selector.value = currentLanguage;
   }
+
 }
+
 
 // CHANGER LA LANGUE
 document.addEventListener("change", function(event) {
