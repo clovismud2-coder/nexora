@@ -276,45 +276,45 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     <h3 class="section-title" id="overviewTitle">Vue générale</h3>
 
 <section class="stats">
-  <div class="stat">
-    <span>Clients</span>
+  <div class="stat"><span id="clientLabel">Clients</span>
+    
     <h3 id="clientCount">0</h3>
-    <small>Clients enregistrés</small>
+    <small id="registeredClients">Clients enregistrés</small>
   </div>
 
   <div class="stat">
-    <span>Produits / Services</span>
+    <span id="productLabel">Produits / Services</span>
     <h3 id="productCount">0</h3>
-    <small>Articles enregistrés</small>
+    <small id="registeredItems">Articles enregistrés</small>
   </div>
 
   <div class="stat">
-    <span>Ventes</span>
+    <span id="salesLabel">Ventes</span>
     <h3 id="salesCount">0</h3>
-    <small>Transactions réalisées</small>
+    <small id="completedTransactions">Transactions réalisées</small>
   </div>
 
   <div class="stat">
     <span>Chiffre d'affaires</span>
     <h3 id="revenueTotal">0 CDF</h3>
-    <small>Ventes réalisées</small>
+    <small id="completedSales">Ventes réalisées</small>
   </div>
 
   <div class="stat">
-    <span>Total des dépenses</span>
+    <span id="totalExpensesLabel">Total des dépenses</span>
     <h3 id="dashboardExpensesTotal">0 CDF</h3>
     <small>Dépenses enregistrées</small>
   </div>
 
   <div class="stat">
-    <span>Bénéfice estimé</span>
+    <span id="estimatedProfitLabel">Bénéfice estimé</span>
     <h3 id="estimatedProfit">0 CDF</h3>
     <small>Chiffre d'affaires − dépenses</small>
   </div>
 </section>
 
 <section class="panel">
-  <h3 class="section-title">Activité récente</h3>
+  <h3 class="section-title" id="recentActivityTitle">Activité récente</h3>
   <div id="recentActivityList">
     Chargement de l'activité...
   </div>
@@ -323,8 +323,8 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
 
     <section class="panel">
-      <h3 class="section-title">Activité de l'entreprise</h3>
-      <p>Votre espace est prêt. Commencez par organiser les informations de votre entreprise.</p>
+      <h3 class="section-title" id="businessActivityTitle">Activité de l'entreprise</h3>
+      <p id="businessReadyText">Votre espace est prêt. Commencez par organiser les informations de votre entreprise.</p>
     </section>
 
     <!-- GESTION DES CLIENTS -->
@@ -568,7 +568,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
   <div class="stats">
     <div class="stat">
-      <span>Chiffre d'affaires</span>
+      <span id="revenueLabel">Chiffre d'affaires</span>
       <h3 id="reportRevenue">0 CDF</h3>
     </div>
 
@@ -958,12 +958,26 @@ const language = translations[currentLanguage];
     selector.value = currentLanguage;
   }
 
-  // TRADUCTION DU TABLEAU DE BORD
+   // TRADUCTION DU TABLEAU DE BORD
 
   const dashboardElements = {
     dashboardTitle: language.dashboardTitle,
     welcomeTitle: language.welcomeTitle,
-    welcomeDescription: language.welcomeDescription
+    welcomeDescription: language.welcomeDescription,
+    overviewTitle: language.overview,
+    clientLabel: language.clients,
+    registeredClients: language.registeredClients,
+    productLabel: language.products,
+    registeredItems: language.registeredItems,
+    salesLabel: language.sales,
+    completedTransactions: language.completedTransactions,
+    revenueLabel: language.revenue,
+    completedSales: language.completedSales,
+    totalExpensesLabel: language.totalExpenses,
+    estimatedProfitLabel: language.estimatedProfit,
+    recentActivityTitle: language.recentActivity,
+    businessActivityTitle: language.businessActivity,
+    businessReadyText: language.businessReady
   };
 
   Object.keys(dashboardElements).forEach(id => {
@@ -972,31 +986,8 @@ const language = translations[currentLanguage];
     if (element) {
       element.textContent = dashboardElements[id];
     }
-  });  const dashboardTexts = {
-    "Vue générale": language.overview,
-    "Clients enregistrés": language.registeredClients,
-    "Articles enregistrés": language.registeredItems,
-    "Transactions réalisées": language.completedTransactions,
-    "Chiffre d'affaires": language.revenue,
-    "Ventes réalisées": language.completedSales,
-    "Total des dépenses": language.totalExpenses,
-    "Bénéfice estimé": language.estimatedProfit,
-    "Activité récente": language.recentActivity,
-    "Activité de l'entreprise": language.businessActivity,
-    "Votre espace est prêt. Commencez par organiser les informations de votre entreprise.":
-      language.businessReady
-  };
-
-  document.querySelectorAll("#dashboard-page, .content").forEach(container => {
-    container.querySelectorAll("h3, span, small, p").forEach(element => {
-      const originalText = element.textContent.trim();
-
-      if (dashboardTexts[originalText]) {
-        element.textContent = dashboardTexts[originalText];
-      }
-    });
-  });}
-
+  });
+}
 
 // CHANGER LA LANGUE
 document.addEventListener("change", function(event) {
