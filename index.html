@@ -883,29 +883,33 @@ const translations = {
 
 let currentLanguage = localStorage.getItem("nexora_language") || "fr";
 
+
 // APPLIQUER LA LANGUE DE NEXORA
 function applyLanguage() {
   const language = translations[currentLanguage];
 
+  if (!language) return;
+
   const menuTranslations = {
-    "dashboard": language.dashboard,
-    "clients": language.clients,
-    "products": language.products,
-    "stock": language.stock,
-    "sales": language.sales,
-    "expenses": language.expenses,
-    "tasks": language.tasks,
-    "reports": language.reports,
-    "settings": language.settings
+    "dashboard-page": language.dashboard,
+    "clients-page": language.clients,
+    "products-page": language.products,
+    "stock-page": language.stock,
+    "sales-page": language.sales,
+    "expenses-page": language.expenses,
+    "tasks-page": language.tasks,
+    "reports-page": language.reports,
+    "settings-page": language.settings
   };
 
   document.querySelectorAll(".sidebar nav a").forEach(link => {
-    const section = link.dataset.section;
+    const sectionId = link.getAttribute("href").replace("#", "");
+    const translatedText = menuTranslations[sectionId];
 
-    if (menuTranslations[section]) {
+    if (translatedText) {
       const icon = link.textContent.trim().match(/^[^\p{L}\p{N}]+/u);
       link.textContent =
-        (icon ? icon[0] + " " : "") + menuTranslations[section];
+        (icon ? icon[0] + " " : "") + translatedText;
     }
   });
 
@@ -915,6 +919,7 @@ function applyLanguage() {
     selector.value = currentLanguage;
   }
 }
+
 
 // CHANGER LA LANGUE
 const languageSelector = $("appLanguage");
