@@ -849,6 +849,38 @@ let pendingInvitationId =
 // ================================
 
 let tasksCache = [];
+  
+// LANGUES DE NEXORA
+const translations = {
+  fr: {
+    dashboard: "Tableau de bord",
+    clients: "Clients",
+    products: "Produits / Services",
+    stock: "Gestion du stock",
+    sales: "Ventes",
+    expenses: "Dépenses",
+    tasks: "Tâches et rappels",
+    reports: "Rapports",
+    settings: "Paramètres",
+    logout: "Déconnexion"
+  },
+
+  en: {
+    dashboard: "Dashboard",
+    clients: "Customers",
+    products: "Products / Services",
+    stock: "Stock management",
+    sales: "Sales",
+    expenses: "Expenses",
+    tasks: "Tasks and reminders",
+    reports: "Reports",
+    settings: "Settings",
+    logout: "Logout"
+  }
+};
+
+let currentLanguage = localStorage.getItem("nexora_language") || "fr";
+
   // CHARGER LES INFORMATIONS DES PARAMÈTRES
 function loadSettings() {
   if (!currentOrganization || !currentUser) return;
