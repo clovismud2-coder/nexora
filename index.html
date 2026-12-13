@@ -2148,6 +2148,7 @@ async function enterApplication(user) {
       "Entreprise : " + currentOrganization.name +
       " | Rôle : " + currentRole;
     loadSettings();
+    applyLanguage();
     await loadCustomers();
     await loadProducts();
 
