@@ -1502,7 +1502,7 @@ function showAuth(mode="register") {
 
   $("registerForm").hidden = !registering;
   $("loginForm").hidden = registering;
-
+   forgotButton.hidden = registering;
   $("authSubtitle").textContent = registering
     ? "Créez votre espace professionnel"
     : "Connectez-vous à votre espace professionnel";
