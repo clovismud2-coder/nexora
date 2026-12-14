@@ -937,9 +937,13 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     $("registerForm").hidden = true;
     $("resetPasswordForm").hidden = false;
 
+    $("switchAuth").parentElement.hidden = true;
+
   }
 
 });
+
+
 
 let currentUser = null;
 let currentOrganization = null;
