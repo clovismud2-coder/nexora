@@ -212,15 +212,21 @@ nav a.active,nav a:hover{background:#303d61;color:white}
       <button type="submit" id="registerButton">Créer mon compte</button>
     </form>
 
-    <form id="loginForm" hidden>
-      <label>Adresse e-mail</label>
-      <input id="loginEmail" type="email" required placeholder="Votre adresse e-mail" autocomplete="email">
+<form id="loginForm" hidden>
+  <label>Adresse e-mail</label>
+  <input id="loginEmail" type="email" required placeholder="Votre adresse e-mail" autocomplete="email">
 
-      <label>Mot de passe</label>
-      <input id="loginPassword" type="password" required placeholder="Votre mot de passe" autocomplete="current-password">
+  <label>Mot de passe</label>
+  <input id="loginPassword" type="password" required placeholder="Votre mot de passe" autocomplete="current-password">
 
-      <button type="submit" id="loginButton">Se connecter</button>
-    </form>
+  <p style="text-align:right; margin:8px 0 15px;">
+    <a href="#" id="forgotPasswordLink">Mot de passe oublié ?</a>
+  </p>
+
+  <button type="submit" id="loginButton">Se connecter</button>
+</form>
+
+    
 
     <div class="switch">
       <span id="switchText">Déjà inscrit ?</span>
@@ -833,6 +839,29 @@ const supabaseClient = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
+
+// MOT DE PASSE OUBLIÉ
+$("forgotPasswordLink").addEventListener("click", async function(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim();
+
+  if (!email) {
+    alert("Veuillez saisir votre adresse e-mail.");
+    $("loginEmail").focus();
+    return;
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://clovismud2-coder.github.io/nexora/"
+  });
+
+  if (error) {
+    alert("Erreur : " + error.message);
+  } else {
+    alert("Un lien de récupération a été envoyé à votre adresse e-mail.");
+  }
+});
 
 let currentUser = null;
 let currentOrganization = null;
