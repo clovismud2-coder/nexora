@@ -226,6 +226,28 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   <button type="submit" id="loginButton">Se connecter</button>
 </form>
 
+<!-- RÉINITIALISATION DU MOT DE PASSE -->
+<form id="resetPasswordForm" hidden>
+  <h2>Nouveau mot de passe</h2>
+  <p>Choisissez un nouveau mot de passe sécurisé.</p>
+
+  <label>Nouveau mot de passe</label>
+  <input id="newPassword" type="password"
+    minlength="8" required
+    placeholder="Minimum 8 caractères">
+
+  <label>Confirmer le mot de passe</label>
+  <input id="confirmPassword" type="password"
+    minlength="8" required
+    placeholder="Confirmez le mot de passe">
+
+  <button type="submit">
+    Enregistrer le nouveau mot de passe
+  </button>
+
+  <p id="resetPasswordMessage"></p>
+</form>
+
     
 
     <div class="switch">
