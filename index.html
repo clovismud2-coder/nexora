@@ -1355,6 +1355,7 @@ profitDescription: language.profitDescription,
     businessReadyText: language.businessReady
   };
 
+  
   Object.keys(dashboardElements).forEach(id => {
     const element = $(id);
 
@@ -1362,40 +1363,42 @@ profitDescription: language.profitDescription,
       element.textContent = dashboardElements[id];
     }
   });
+
+  // TRADUCTION DE LA PAGE CLIENTS
+
+  const clientElements = {
+    clientManagementTitle: language.clientManagement,
+    clientDescription: language.clientDescription,
+    clientNameLabel: language.clientNameLabel,
+    clientPhoneLabel: language.clientPhoneLabel,
+    clientEmailLabel: language.clientEmailLabel,
+    clientAddressLabel: language.clientAddressLabel,
+    saveClientButton: language.saveClient,
+    cancelClientEdit: language.cancelClientEdit,
+    clientListTitle: language.clientList,
+    clientSearch: language.clientSearchPlaceholder
+  };
+
+  Object.keys(clientElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      if (id === "clientSearch") {
+        element.placeholder = clientElements[id];
+        element.setAttribute("aria-label", clientElements[id]);
+      } else {
+        element.textContent = clientElements[id];
+      }
+    }
+  });
+
+  $("clientName").placeholder = language.clientNamePlaceholder;
+  $("clientPhone").placeholder = language.clientPhonePlaceholder;
+  $("clientEmail").placeholder = language.clientEmailPlaceholder;
+  $("clientAddress").placeholder = language.clientAddressPlaceholder;
 }
 
-// TRADUCTION DE LA PAGE CLIENTS
 
-const clientElements = {
-  clientManagementTitle: language.clientManagement,
-  clientDescription: language.clientDescription,
-  clientNameLabel: language.clientNameLabel,
-  clientPhoneLabel: language.clientPhoneLabel,
-  clientEmailLabel: language.clientEmailLabel,
-  clientAddressLabel: language.clientAddressLabel,
-  saveClientButton: language.saveClient,
-  cancelClientEdit: language.cancelClientEdit,
-  clientListTitle: language.clientList,
-  clientSearch: language.clientSearchPlaceholder
-};
-
-Object.keys(clientElements).forEach(id => {
-  const element = $(id);
-
-  if (element) {
-    if (id === "clientSearch") {
-      element.placeholder = clientElements[id];
-      element.setAttribute("aria-label", clientElements[id]);
-    } else {
-      element.textContent = clientElements[id];
-    }
-  }
-});
-
-$("clientName").placeholder = language.clientNamePlaceholder;
-$("clientPhone").placeholder = language.clientPhonePlaceholder;
-$("clientEmail").placeholder = language.clientEmailPlaceholder;
-$("clientAddress").placeholder = language.clientAddressPlaceholder;
 
 // CHANGER LA LANGUE
 document.addEventListener("change", function(event) {
