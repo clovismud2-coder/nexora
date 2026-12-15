@@ -1452,10 +1452,19 @@ profitDescription: language.profitDescription,
     }
   });
 
-  $("clientName").placeholder = language.clientNamePlaceholder;
-  $("clientPhone").placeholder = language.clientPhonePlaceholder;
-  $("clientEmail").placeholder = language.clientEmailPlaceholder;
-  $("clientAddress").placeholder = language.clientAddressPlaceholder;
+
+  [
+    ["clientName", "clientNamePlaceholder"],
+    ["clientPhone", "clientPhonePlaceholder"],
+    ["clientEmail", "clientEmailPlaceholder"],
+    ["clientAddress", "clientAddressPlaceholder"]
+  ].forEach(([id, key]) => {
+    const element = $(id);
+    if (element) {
+      element.placeholder = language[key];
+    }
+  });
+
   
   // TRADUCTION DE LA PAGE PRODUITS ET SERVICES
 
