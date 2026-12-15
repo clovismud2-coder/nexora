@@ -2836,7 +2836,11 @@ $("registerForm").addEventListener("submit", async function(event) {
 // ================================
 // CONNEXION À NEXORA
 // ================================
+console.log("NEXORA : formulaire de connexion initialisé");
 
+$("loginForm").addEventListener("submit", function() {
+  console.log("NEXORA : formulaire envoyé");
+});
 $("loginForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
