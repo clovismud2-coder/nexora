@@ -1496,25 +1496,6 @@ profitDescription: language.profitDescription,
   $("productDescription").placeholder = language.productDescriptionPlaceholder;
   $("productPrice").placeholder = language.productPricePlaceholder;
   
-  // TRADUCTION DE LA PAGE GESTION DU STOCK
-
-  const stockElements = {
-    stockManagementTitle: language.stockManagement,
-    stockDescription: language.stockDescription,
-    stockProductsLabel: language.stockProductsLabel,
-    stockUnitsLabel: language.stockUnitsLabel,
-    stockAlertsLabel: language.stockAlertsLabel,
-    stockStatusTitle: language.stockStatusTitle,
-    stockAlertDescription: language.stockAlertDescription,
-    stockList: language.loadingStock
-  };
-
-  Object.keys(stockElements).forEach(id => {
-    const element = $(id);
-    if (element) {
-      element.textContent = stockElements[id];
-    }
-  });
 
 }
 
