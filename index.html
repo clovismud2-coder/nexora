@@ -2896,8 +2896,7 @@ $("loginForm").addEventListener("submit", async function(event) {
 $("loginButton").addEventListener("click", function() {
   console.log("NEXORA : clic sur Se connecter détecté");
 }); 
-$("loginForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
+
 
   const email = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
