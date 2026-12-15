@@ -355,47 +355,49 @@ nav a.active,nav a:hover{background:#303d61;color:white}
       <p id="businessReadyText">Votre espace est prêt. Commencez par organiser les informations de votre entreprise.</p>
     </section>
 
-    <!-- GESTION DES CLIENTS -->
-    <section class="panel" id="clients-page">
-      <h2 class="section-title">Gestion des clients</h2>
-      <p>Enregistrez et gérez les informations de vos clients.</p>
+<!-- GESTION DES CLIENTS -->
+<section class="panel" id="clients-page">
+  <h2 class="section-title" id="clientManagementTitle">Gestion des clients</h2>
+  <p id="clientDescription">Enregistrez et gérez les informations de vos clients.</p>
 
-      <form id="clientForm"><input type="hidden" id="clientId">
-        <label>Nom complet</label>
-        <input type="text" id="clientName" required placeholder="Nom du client">
+  <form id="clientForm">
+    <input type="hidden" id="clientId">
 
-        <label>Téléphone</label>
-        <input type="tel" id="clientPhone" placeholder="Numéro de téléphone">
+    <label id="clientNameLabel">Nom complet</label>
+    <input type="text" id="clientName" required placeholder="Nom du client">
 
-        <label>Adresse e-mail</label>
-        <input type="email" id="clientEmail" placeholder="Adresse e-mail">
+    <label id="clientPhoneLabel">Téléphone</label>
+    <input type="tel" id="clientPhone" placeholder="Numéro de téléphone">
 
-        <label>Adresse</label>
-        <input type="text" id="clientAddress" placeholder="Adresse du client">
+    <label id="clientEmailLabel">Adresse e-mail</label>
+    <input type="email" id="clientEmail" placeholder="Adresse e-mail">
 
-        <button type="submit" id="saveClientButton">Enregistrer le client</button><button
-  type="button"
-  id="cancelClientEdit"
-  class="cancel-button"
-  hidden
->
-  Annuler la modification
-</button>
-        <div id="clientMessage" class="message" role="status"></div>
-      </form>
+    <label id="clientAddressLabel">Adresse</label>
+    <input type="text" id="clientAddress" placeholder="Adresse du client">
 
-      <div class="client-list-header">
-  <h3>Liste des clients</h3>
-  <input
-    type="search"
-    id="clientSearch"
-    placeholder="Rechercher un client..."
-    aria-label="Rechercher un client"
-  >
-</div>
+    <button type="submit" id="saveClientButton">Enregistrer le client</button>
 
-<div id="clientList">Chargement des clients...</div>
-    </section>
+    <button type="button" id="cancelClientEdit" class="cancel-button" hidden>
+      Annuler la modification
+    </button>
+
+    <div id="clientMessage" class="message" role="status"></div>
+  </form>
+
+  <div class="client-list-header">
+    <h3 id="clientListTitle">Liste des clients</h3>
+
+    <input
+      type="search"
+      id="clientSearch"
+      placeholder="Rechercher un client..."
+      aria-label="Rechercher un client"
+    >
+  </div>
+
+  <div id="clientList">Chargement des clients...</div>
+</section>
+
 
     <!-- GESTION DES PRODUITS ET SERVICES -->
     <section class="panel" id="products-page">
@@ -993,6 +995,17 @@ profitDescription: "Chiffre d'affaires − dépenses",
     businessReady: "Votre espace est prêt. Commencez par organiser les informations de votre entreprise.",
 
     clientManagement: "Gestion des clients",
+    clientNameLabel: "Nom complet",
+clientPhoneLabel: "Téléphone",
+clientEmailLabel: "Adresse e-mail",
+clientAddressLabel: "Adresse",
+clientNamePlaceholder: "Nom du client",
+clientPhonePlaceholder: "Numéro de téléphone",
+clientEmailPlaceholder: "Adresse e-mail",
+clientAddressPlaceholder: "Adresse du client",
+cancelClientEdit: "Annuler la modification",
+clientSearchPlaceholder: "Rechercher un client...",
+loadingClients: "Chargement des clients...",
     clientDescription: "Enregistrez et gérez les informations de vos clients.",
     fullName: "Nom complet",
     phone: "Téléphone",
@@ -1139,6 +1152,17 @@ profitDescription: "Revenue − expenses",
     businessReady: "Your workspace is ready. Start by organizing your business information.",
 
     clientManagement: "Customer management",
+    clientNameLabel: "Full name",
+clientPhoneLabel: "Phone",
+clientEmailLabel: "Email address",
+clientAddressLabel: "Address",
+clientNamePlaceholder: "Customer name",
+clientPhonePlaceholder: "Phone number",
+clientEmailPlaceholder: "Email address",
+clientAddressPlaceholder: "Customer address",
+cancelClientEdit: "Cancel editing",
+clientSearchPlaceholder: "Search for a customer...",
+loadingClients: "Loading customers...",
     clientDescription: "Register and manage your customer information.",
     fullName: "Full name",
     phone: "Phone",
