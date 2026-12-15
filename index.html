@@ -1429,6 +1429,34 @@ profitDescription: language.profitDescription,
   $("clientEmail").placeholder = language.clientEmailPlaceholder;
   $("clientAddress").placeholder = language.clientAddressPlaceholder;
 }
+  // TRADUCTION DE LA PAGE PRODUITS ET SERVICES
+
+  const productElements = {
+    productManagementTitle: language.productManagement,
+    productDescriptionText: language.productDescription,
+    productNameLabel: language.productNameLabel,
+    productTypeLabel: language.productTypeLabel,
+    productDescriptionLabel: language.productDescriptionLabel,
+    productPriceLabel: language.productPriceLabel,
+    productStockLabel: language.productStockLabel,
+    productOption: language.productOption,
+    serviceOption: language.serviceOption,
+    saveProductButton: language.saveProduct,
+    cancelEditButton: language.cancelProductEdit,
+    productListTitle: language.productListTitle
+  };
+
+  Object.keys(productElements).forEach(id => {
+    const element = $(id);
+    if (element) {
+      element.textContent = productElements[id];
+    }
+  });
+
+  $("productName").placeholder = language.productNamePlaceholder;
+  $("productDescription").placeholder = language.productDescriptionPlaceholder;
+  $("productPrice").placeholder = language.productPricePlaceholder;
+
 
 
 
