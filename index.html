@@ -399,41 +399,47 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 </section>
 
 
-    <!-- GESTION DES PRODUITS ET SERVICES -->
-    <section class="panel" id="products-page">
-      <h2 class="section-title">Gestion des produits et services</h2>
-      <p>Ajoutez, consultez, modifiez et supprimez les produits et services de votre entreprise.</p>
+<!-- GESTION DES PRODUITS ET SERVICES -->
+<section class="panel" id="products-page">
+  <h2 class="section-title" id="productManagementTitle">Gestion des produits et services</h2>
 
-      <form id="productForm">
-        <input type="hidden" id="productId">
+  <p id="productDescriptionText">Ajoutez, consultez, modifiez et supprimez les produits et services de votre entreprise.</p>
 
-        <label>Nom du produit ou service</label>
-        <input type="text" id="productName" required placeholder="Exemple : Ordinateur">
+  <form id="productForm">
+    <input type="hidden" id="productId">
 
-        <label>Type</label>
-        <select id="productType" required>
-          <option value="product">Produit</option>
-          <option value="service">Service</option>
-        </select>
+    <label id="productNameLabel">Nom du produit ou service</label>
+    <input type="text" id="productName" required placeholder="Exemple : Ordinateur">
 
-        <label>Description</label>
-        <textarea id="productDescription" placeholder="Décrivez votre produit ou service"></textarea>
+    <label id="productTypeLabel">Type</label>
+    <select id="productType" required>
+      <option value="product" id="productOption">Produit</option>
+      <option value="service" id="serviceOption">Service</option>
+    </select>
 
-        <label>Prix</label>
-        <input type="number" id="productPrice" min="0" step="0.01" required placeholder="Exemple : 250">
+    <label id="productDescriptionLabel">Description</label>
+    <textarea id="productDescription" placeholder="Décrivez votre produit ou service"></textarea>
 
-        <label>Quantité en stock (pour les produits)</label>
-        <input type="number" id="productStock" min="0" step="1" value="0">
+    <label id="productPriceLabel">Prix</label>
+    <input type="number" id="productPrice" min="0" step="0.01" required placeholder="Exemple : 250">
 
-        <button type="submit" id="saveProductButton">Enregistrer le produit</button>
-        <button type="button" id="cancelEditButton" class="cancel-button" hidden>Annuler la modification</button>
+    <label id="productStockLabel">Quantité en stock (pour les produits)</label>
+    <input type="number" id="productStock" min="0" step="1" value="0">
 
-        <div id="productMessage" class="message" role="status"></div>
-      </form>
+    <button type="submit" id="saveProductButton">Enregistrer le produit</button>
 
-      <h3>Liste des produits et services</h3>
-      <div id="productList">Chargement des produits...</div>
-    </section>
+    <button type="button" id="cancelEditButton" class="cancel-button" hidden>
+      Annuler la modification
+    </button>
+
+    <div id="productMessage" class="message" role="status"></div>
+  </form>
+
+  <h3 id="productListTitle">Liste des produits et services</h3>
+  <div id="productList">Chargement des produits...</div>
+</section>
+
+ 
     <!-- GESTION DES VENTES --><!-- GESTION DU STOCK -->
 <section class="panel" id="stock-page">
   <h2 class="section-title">Gestion du stock</h2>
@@ -1017,6 +1023,19 @@ loadingClients: "Chargement des clients...",
     delete: "Supprimer",
 
     productManagement: "Gestion des produits et services",
+    productNameLabel: "Nom du produit ou service",
+productTypeLabel: "Type",
+productDescriptionLabel: "Description",
+productPriceLabel: "Prix",
+productStockLabel: "Quantité en stock (pour les produits)",
+productOption: "Produit",
+serviceOption: "Service",
+productNamePlaceholder: "Exemple : Ordinateur",
+productDescriptionPlaceholder: "Décrivez votre produit ou service",
+productPricePlaceholder: "Exemple : 250",
+cancelProductEdit: "Annuler la modification",
+productListTitle: "Liste des produits et services",
+loadingProducts: "Chargement des produits...",
     productDescription: "Ajoutez, consultez, modifiez et supprimez les produits et services de votre entreprise.",
     productName: "Nom du produit ou service",
     type: "Type",
@@ -1174,6 +1193,19 @@ loadingClients: "Loading customers...",
     delete: "Delete",
 
     productManagement: "Product and service management",
+    productNameLabel: "Product or service name",
+productTypeLabel: "Type",
+productDescriptionLabel: "Description",
+productPriceLabel: "Price",
+productStockLabel: "Stock quantity (for products)",
+productOption: "Product",
+serviceOption: "Service",
+productNamePlaceholder: "Example: Computer",
+productDescriptionPlaceholder: "Describe your product or service",
+productPricePlaceholder: "Example: 250",
+cancelProductEdit: "Cancel editing",
+productListTitle: "Product and service list",
+loadingProducts: "Loading products...",
     productDescription: "Add, view, edit and delete your business products and services.",
     productName: "Product or service name",
     type: "Type",
