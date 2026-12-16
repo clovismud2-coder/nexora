@@ -3494,33 +3494,16 @@ $("productType").addEventListener("change", function() {
   }
 });
 
-// NAVIGATION DU MENU NEXORA
+// NAVIGATION DU MENU
 document.querySelectorAll(".sidebar nav a").forEach(link => {
-  link.addEventListener("click", function(event) {
-    event.preventDefault();
-
-    const targetId = this.getAttribute("href").substring(1);
-
-    // Masquer toutes les sections
-    document.querySelectorAll(".main .panel").forEach(section => {
-      section.hidden = true;
-    });
-
-    // Afficher uniquement la section sélectionnée
-    const targetSection = document.getElementById(targetId);
-
-    if (targetSection) {
-      targetSection.hidden = false;
-    }
-
-    // Mettre à jour le lien actif
+  link.addEventListener("click", function() {
     document.querySelectorAll(".sidebar nav a").forEach(item => {
       item.classList.remove("active");
     });
-
     this.classList.add("active");
   });
 });
+
 
 // LANGUE
 $("language").addEventListener("change", function() {
