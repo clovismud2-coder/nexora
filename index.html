@@ -55,6 +55,11 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 .stat h3{font-size:27px;margin-top:12px}
 .stat small{color:var(--muted)}
 .panel{background:white;padding:23px;border-radius:12px;border:1px solid var(--border);margin-bottom:22px}
+  /* NAVIGATION DES PAGES NEXORA */
+#dashboard-page[hidden],
+.panel[hidden] {
+  display: none !important;
+}
 .panel p{color:var(--muted);line-height:1.7;font-size:14px}
 #clientForm,#productForm{max-width:550px;margin:20px 0}
 #clientForm button,#productForm button{width:100%}
@@ -3496,15 +3501,53 @@ $("productType").addEventListener("change", function() {
   }
 });
 
-// NAVIGATION DU MENU
-document.querySelectorAll(".sidebar nav a").forEach(link => {
-  link.addEventListener("click", function() {
-    document.querySelectorAll(".sidebar nav a").forEach(item => {
-      item.classList.remove("active");
-    });
-    this.classList.add("active");
+
+// NAVIGATION DU MENU NEXORA
+const menuLinks = document.querySelectorAll(".sidebar nav a");
+
+function showNexoraSection(sectionId) {
+  // Masquer le tableau de bord et toutes les pages
+  document.getElementById("dashboard-page").hidden = true;
+
+  document.querySelectorAll(".main .content > .panel").forEach(section => {
+    section.hidden = true;
+  });
+
+  // Afficher uniquement la rubrique demandée
+  const selectedSection = document.getElementById(sectionId);
+
+  if (selectedSection) {
+    selectedSection.hidden = false;
+  }
+
+  // Mettre à jour le menu actif
+  menuLinks.forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === "#" + sectionId
+    );
+  });
+
+  // Actualiser le titre de l'en-tête
+  const activeLink = document.querySelector(".sidebar nav a.active");
+
+  if (activeLink) {
+    document.getElementById("dashboardTitle").textContent =
+      activeLink.textContent.trim();
+  }
+}
+
+// Événements des liens
+menuLinks.forEach(link => {
+  link.addEventListener("click", function(event) {
+    event.preventDefault();
+    const sectionId = this.getAttribute("href").substring(1);
+    showNexoraSection(sectionId);
   });
 });
+
+// Afficher le tableau de bord au démarrage
+showNexoraSection("dashboard-page");
 
 
 // LANGUE
