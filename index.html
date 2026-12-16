@@ -93,19 +93,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 .cancel-button{background:#737f95}
 .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:35px}
 .logout{background:#e9edf9;color:#34458c;margin:0}
-.sidebar {
-  display: flex;
-  flex-direction: column;
-}
 
-.sidebar-footer {
-  margin-top: auto;
-  padding-top: 25px;
-}
-
-.sidebar-footer .logout {
-  width: 100%;
-}
 @media(max-width:850px){
   .sidebar{width:190px}
   .main{margin-left:190px;width:calc(100% - 190px)}
@@ -303,12 +291,6 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 <a href="#settings-page" data-section="settings">⚙ Paramètres</a>
     
     </nav>
-
-  <div class="sidebar-footer">
-    <button type="button" class="logout" id="logoutButton">
-      Déconnexion
-    </button>
-  </div>
 </aside>
 
 <main class="main">
@@ -875,10 +857,14 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     <option value="en">English</option>
   </select>
 
-  <p id="languageMessage" class="message"></p>
+<p id="languageMessage" class="message"></p>
+
+<button type="button" class="logout" id="logoutButton"
+  style="width:100%; margin-top:20px;">
+  Déconnexion
+</button>
+
 </div>
-
-
 
 
 
