@@ -652,35 +652,35 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
 <!-- GESTION DES TACHES ET RAPPELS -->
 <section class="panel" id="tasks-page">
-  <h2 class="section-title">Tâches et rappels</h2>
-  <p>Organisez et suivez les activités de votre entreprise.</p>
+ <h2 class="section-title" id="tasksTitle">Tâches et rappels</h2>
+<p id="tasksDescription">Organisez et suivez les activités de votre entreprise.</p>
 
   <div class="stats">
     <div class="stat">
-      <span>Total des tâches</span>
+      <span id="totalTasksLabel">Total des tâches</span>
       <h3 id="tasksTotal">0</h3>
-      <small>Tâches enregistrées</small>
+      <small id="savedTasksLabel">Tâches enregistrées</small>
     </div>
 
     <div class="stat">
-      <span>Tâches terminées</span>
+      <span id="completedTasksLabel">Tâches terminées</span>
       <h3 id="tasksCompleted">0</h3>
-      <small>Travail accompli</small>
+      <small id="workCompletedLabel">Travail accompli</small>
     </div>
 
     <div class="stat">
-      <span>Tâches en retard</span>
+      <span id="overdueTasksLabel">Tâches en retard</span>
       <h3 id="tasksOverdue">0</h3>
-      <small>À traiter rapidement</small>
+      <small id="urgentTasksLabel">À traiter rapidement</small>
     </div>
   </div>
 
-  <h3>Nouvelle tâche</h3>
+  <h3 id="newTaskTitle">Nouvelle tâche</h3>
 
   <form id="taskForm">
     <input type="hidden" id="taskId">
 
-    <label for="taskTitle">Nom de la tâche</label>
+    <label for="taskTitle" id="taskNameLabel">Nom de la tâche</label>
     <input
       type="text"
       id="taskTitle"
@@ -688,7 +688,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
       placeholder="Exemple : Commander les marchandises"
     >
 
-    <label for="taskDate">Date d'échéance</label>
+    <label for="taskDate" id="dueDateLabel">Date d'échéance</label>
     <input type="date" id="taskDate" required>
 
     <button type="submit" id="saveTaskButton">
@@ -707,7 +707,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     <div id="taskMessage" class="message" role="status"></div>
   </form>
 
-  <h3 style="margin-top:25px">Liste des tâches</h3>
+  <h3 id="taskListTitle" style="margin-top:25px">Liste des tâches</h3>
 
   <div id="tasksList">
     Chargement des tâches...m
