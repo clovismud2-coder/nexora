@@ -726,19 +726,20 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
 <!-- PARAMÈTRES NEXORA -->
 <section class="panel" id="settings-page">
-  <h2 class="section-title">Paramètres</h2>
-  <p>Gérez les informations et les préférences de votre espace professionnel.</p>
-
+  <h2 class="section-title" id="settingsTitle">Paramètres</h2>
+<p id="settingsDescription">
+  Gérez les informations et les préférences de votre espace professionnel.
+</p>
   <div class="card">
-    <h3>Informations de l'entreprise</h3>
+    <h3 id="companyInformationTitle">Informations de l'entreprise</h3>
 
     <p>
       Nom actuel :
-      <strong id="settingsBusinessName">Chargement...</strong>
+      <p><span id="currentCompanyNameLabel">Nom actuel :</span> <strong id="settingsBusinessName">Chargement...</strong></p>
     </p>
 
     <form id="settingsBusinessForm">
-      <label for="settingsBusinessNameInput">
+      <label for="settingsBusinessNameInput" id="newCompanyNameLabel">Nouveau nom de l'entreprise</label>
         Nouveau nom de l'entreprise
       </label>
 
@@ -758,21 +759,20 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   </div>
 
 <div class="card">
-  <h3>Compte utilisateur</h3>
+  <h3 id="userAccountTitle">Compte utilisateur</h3>
 
   <p>Nom actuel :
-    <strong id="settingsUserName">Chargement...</strong>
+    <p><span id="currentUserNameLabel">Nom actuel :</span> <strong id="settingsUserName">Chargement...</strong></p>
   </p>
-
   <p>Email :
-    <strong id="settingsUserEmail">Chargement...</strong>
+    <p><span id="userEmailLabel">Email :</span> <strong id="settingsUserEmail">Chargement...</strong></p>
   </p>
 
   <form id="settingsUserForm">
-    <label for="settingsUserNameInput">
+    
       Nouveau nom du responsable
     </label>
-
+     <label for="settingsUserNameInput" id="newManagerNameLabel">Nouveau nom du responsable</label>
     <input
       type="text"
       id="settingsUserNameInput"
@@ -789,8 +789,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 </div>
   
 <form id="settingsEmailForm">
-  <label for="settingsEmailInput">
-    Nouvelle adresse e-mail
+<label for="settingsEmailInput" id="newEmailLabel">Nouvelle adresse e-mail</label>
   </label>
 
   <input
@@ -809,10 +808,9 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 <!-- MODIFICATION DU MOT DE PASSE -->
 <form id="settingsPasswordForm">
 
-  <h3>Modifier mon mot de passe</h3>
+  <h3 id="changePasswordTitle">Modifier mon mot de passe</h3>
 
-  <label for="settingsNewPassword">
-    Nouveau mot de passe
+ <label for="settingsNewPassword" id="newPasswordLabel">Nouveau mot de passe</label>
   </label>
 
   <input
@@ -822,9 +820,8 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     minlength="8"
     required
   >
-
-  <label for="settingsConfirmPassword">
-    Confirmer le nouveau mot de passe
+<label for="settingsConfirmPassword" id="confirmPasswordLabel">Confirmer le nouveau mot de passe</label>
+ 
   </label>
 
   <input
@@ -847,9 +844,9 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
   
 <div class="card">
-  <h3>Préférences</h3>
+  <h3 id="preferencesTitle">Préférences</h3>
 
-  <label for="appLanguage">Langue de l'application</label>
+  <label for="appLanguage" id="appLanguageLabel">Langue de l'application</label>
 
   <select id="appLanguage">
     <option value="fr">Français</option>
