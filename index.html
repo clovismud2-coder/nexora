@@ -1065,6 +1065,10 @@ loadingProducts: "Chargement des produits...",
     productList: "Liste des produits et services",
     product: "Produit",
     service: "Service",
+    noProducts: "Aucun produit ou service enregistré.",
+priceLabel: "Prix",
+stockLabel: "Stock",
+errorLabel: "Erreur : ",
 
     stockManagement: "Gestion du stock",
     
@@ -1247,6 +1251,10 @@ loadingProducts: "Loading products...",
     productList: "Product and service list",
     product: "Product",
     service: "Service",
+    noProducts: "No products or services registered.",
+priceLabel: "Price",
+stockLabel: "Stock",
+errorLabel: "Error: ",
 
     stockManagement: "Stock management",
     
@@ -3440,11 +3448,14 @@ function displayStock() {
   });
 }
 
+
 // CHARGER LES PRODUITS
 async function loadProducts() {
   if (!currentOrganization) return;
 
-  $("productList").textContent = "Chargement des produits...";
+  const language = translations[currentLanguage];
+
+  $("productList").textContent = language.loadingProducts;
 
   const { data, error } = await supabaseClient
     .from("products")
@@ -3453,7 +3464,7 @@ async function loadProducts() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("productList").textContent = "Erreur : " + error.message;
+    $("productList").textContent = language.errorLabel + error.message;
     return;
   }
 
@@ -3467,7 +3478,7 @@ async function loadProducts() {
   list.replaceChildren();
 
   if (!productsCache.length) {
-    list.textContent = "Aucun produit ou service enregistré.";
+    list.textContent = language.noProducts;
     return;
   }
 
@@ -3480,10 +3491,23 @@ async function loadProducts() {
 
     const details = document.createElement("small");
 
+    const typeLabel =
+      product.type === "service"
+        ? language.service
+        : language.product;
+
+    const stockDetails =
+      product.type === "product"
+        ? " • " + language.stockLabel + " : " + product.stock
+        : "";
+
     details.textContent =
-      (product.type === "service" ? "Service" : "Produit") +
-      " • Prix : " + Number(product.price).toLocaleString("fr-FR") +
-      (product.type === "product" ? " • Stock : " + product.stock : "") +
+      typeLabel +
+      " • " + language.priceLabel + " : " +
+      Number(product.price).toLocaleString(
+        currentLanguage === "en" ? "en-US" : "fr-FR"
+      ) +
+      stockDetails +
       (product.description ? " • " + product.description : "");
 
     const actions = document.createElement("div");
@@ -3492,14 +3516,14 @@ async function loadProducts() {
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.className = "edit-button";
-    editButton.textContent = "Modifier";
+    editButton.textContent = language.edit;
     editButton.dataset.action = "edit";
     editButton.dataset.id = product.id;
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
-    deleteButton.textContent = "Supprimer";
+    deleteButton.textContent = language.delete;
     deleteButton.dataset.action = "delete";
     deleteButton.dataset.id = product.id;
 
@@ -3508,6 +3532,7 @@ async function loadProducts() {
     list.appendChild(item);
   });
 }
+
 
 // ENREGISTRER OU MODIFIER UN PRODUIT
 $("productForm").addEventListener("submit", async function(event) {
