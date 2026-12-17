@@ -484,14 +484,13 @@ nav a.active,nav a:hover{background:#303d61;color:white}
  
    
     <section class="panel" id="sales-page">
-      <h2 class="section-title">Gestion des ventes</h2>
+      <h2 class="section-title" id="salesManagementTitle">Gestion des ventes</h2>
 
-      <p>
-        Enregistrez vos ventes, sélectionnez vos clients
-        et vos produits, et consultez votre historique.
-      </p>
+<p id="salesDescription">
+  Enregistrez vos ventes, sélectionnez vos clients et vos produits, et consultez votre historique.
+</p>
 
-      <h3>Nouvelle vente</h3>
+<h3 id="newSaleTitle">Nouvelle vente</h3>
 
       <form id="saleForm">
 
@@ -525,7 +524,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
         </select>
 
         <div class="stat" style="margin-top:20px">
-          <span>Montant total estimé</span>
+          <span id="estimatedTotalLabel">Montant total estimé</span>
           <h3 id="saleTotal">0</h3>
         </div>
 
@@ -537,7 +536,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
       </form>
 
-      <h3 style="margin-top:25px">Historique des ventes</h3>
+      <h3 id="salesHistoryTitle" style="margin-top:25px">Historique des ventes</h3>
 
       <div id="salesList">
         Chargement des ventes...
