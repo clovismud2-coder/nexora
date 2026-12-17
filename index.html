@@ -1571,7 +1571,6 @@ profitDescription: language.profitDescription,
     expenseHistoryTitle: language.expenseHistory,
     cancelExpenseEdit: language.cancelClientEdit
   };
-
   Object.keys(expenseElements).forEach(id => {
     const element = $(id);
 
@@ -1580,7 +1579,35 @@ profitDescription: language.profitDescription,
     }
   });
 
+  // TRADUCTION DE LA PAGE TÂCHES
+
+  const taskElements = {
+    tasksTitle: language.tasksTitle,
+    tasksDescription: language.tasksDescription,
+    totalTasksLabel: language.totalTasks,
+    savedTasksLabel: language.savedTasks,
+    completedTasksLabel: language.completedTasks,
+    workCompletedLabel: language.workCompleted,
+    overdueTasksLabel: language.overdueTasks,
+    urgentTasksLabel: language.urgentTasks,
+    newTaskTitle: language.newTask,
+    taskNameLabel: language.taskName,
+    dueDateLabel: language.dueDate,
+    saveTaskButton: language.saveTask,
+    cancelTaskEdit: language.cancelClientEdit,
+    taskListTitle: language.taskList
+  };
+
+  Object.keys(taskElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.textContent = taskElements[id];
+    }
+  });
+
 }
+  
 
 // CHANGER LA LANGUE
 document.addEventListener("change", function(event) {
