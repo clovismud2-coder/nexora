@@ -1038,6 +1038,8 @@ loadingClients: "Chargement des clients...",
     clientList: "Liste des clients",
     edit: "Modifier",
     delete: "Supprimer",
+    noCustomersSearch: "Aucun client ne correspond à votre recherche.",
+noCustomers: "Aucun client enregistré pour le moment.",
 
     productManagement: "Gestion des produits et services",
     productNameLabel: "Nom du produit ou service",
@@ -1218,6 +1220,8 @@ loadingClients: "Loading customers...",
     clientList: "Customer list",
     edit: "Edit",
     delete: "Delete",
+    noCustomersSearch: "No customers match your search.",
+noCustomers: "No customers registered yet.",
 
     productManagement: "Product and service management",
     productNameLabel: "Product or service name",
@@ -3218,12 +3222,11 @@ async function loadCustomers() {
 }
 
 
-
-
 // AFFICHER LA LISTE ET APPLIQUER LA RECHERCHE
 function displayCustomers() {
   const list = $("clientList");
   const search = $("clientSearch").value.trim().toLowerCase();
+  const language = translations[currentLanguage];
 
   list.replaceChildren();
 
@@ -3235,8 +3238,8 @@ function displayCustomers() {
 
   if (!filtered.length) {
     list.textContent = clientsCache.length
-      ? "Aucun client ne correspond à votre recherche."
-      : "Aucun client enregistré pour le moment.";
+      ? language.noCustomersSearch
+      : language.noCustomers;
     return;
   }
 
@@ -3260,14 +3263,14 @@ function displayCustomers() {
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.className = "edit-button";
-    editButton.textContent = "Modifier";
+    editButton.textContent = language.edit;
     editButton.dataset.action = "edit";
     editButton.dataset.id = customer.id;
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-button";
-    deleteButton.textContent = "Supprimer";
+    deleteButton.textContent = language.delete;
     deleteButton.dataset.action = "delete";
     deleteButton.dataset.id = customer.id;
 
@@ -3276,6 +3279,9 @@ function displayCustomers() {
     list.appendChild(item);
   });
 }
+
+
+
 
 // RECHERCHER UN CLIENT
 $("clientSearch").addEventListener("input", displayCustomers);
