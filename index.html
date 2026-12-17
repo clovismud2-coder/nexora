@@ -1090,6 +1090,9 @@ loadingStock: "Chargement du stock...",
     availableQuantity: "Quantité disponible",
     available: "Disponible",
     lowStock: "Stock faible",
+    noPhysicalProducts: "Aucun produit physique enregistré.",
+quantityAvailable: "Quantité disponible",
+outOfStock: "Rupture de stock",
 
     salesManagement: "Gestion des ventes",
     salesDescription: "Enregistrez vos ventes, sélectionnez vos clients et vos produits, et consultez votre historique.",
@@ -1276,6 +1279,9 @@ loadingStock: "Loading stock...",
     availableQuantity: "Available quantity",
     available: "Available",
     lowStock: "Low stock",
+    noPhysicalProducts: "No physical products registered.",
+quantityAvailable: "Available quantity",
+outOfStock: "Out of stock",
 
     salesManagement: "Sales management",
     salesDescription: "Record sales, select customers and products, and view your history.",
@@ -3386,8 +3392,11 @@ function resetProductForm() {
   $("cancelEditButton").hidden = true;
 }
 
+
 // AFFICHER LE STOCK
 function displayStock() {
+  const language = translations[currentLanguage];
+
   const stockProducts = productsCache.filter(
     product => product.type === "product"
   );
@@ -3402,14 +3411,16 @@ function displayStock() {
   );
 
   $("stockProductCount").textContent = stockProducts.length;
-  $("stockUnitsTotal").textContent = totalUnits.toLocaleString("fr-FR");
+  $("stockUnitsTotal").textContent = totalUnits.toLocaleString(
+    currentLanguage === "en" ? "en-US" : "fr-FR"
+  );
   $("stockLowCount").textContent = lowStockProducts.length;
 
   const list = $("stockList");
   list.replaceChildren();
 
   if (!stockProducts.length) {
-    list.textContent = "Aucun produit physique enregistré.";
+    list.textContent = language.noPhysicalProducts;
     return;
   }
 
@@ -3425,7 +3436,10 @@ function displayStock() {
 
     const quantityText = document.createElement("small");
     quantityText.textContent =
-      "Quantité disponible : " + quantity.toLocaleString("fr-FR");
+      language.quantityAvailable + " : " +
+      quantity.toLocaleString(
+        currentLanguage === "en" ? "en-US" : "fr-FR"
+      );
 
     details.append(name, quantityText);
 
@@ -3434,19 +3448,20 @@ function displayStock() {
 
     if (quantity <= 0) {
       status.classList.add("stock-out");
-      status.textContent = "Rupture de stock";
+      status.textContent = language.outOfStock;
     } else if (quantity <= 5) {
       status.classList.add("stock-low");
-      status.textContent = "Stock faible";
+      status.textContent = language.lowStock;
     } else {
       status.classList.add("stock-ok");
-      status.textContent = "Disponible";
+      status.textContent = language.available;
     }
 
     item.append(details, status);
     list.appendChild(item);
   });
 }
+
 
 
 // CHARGER LES PRODUITS
