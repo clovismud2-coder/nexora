@@ -545,27 +545,26 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     
 <!-- GESTION DES DEPENSES -->
 <section class="panel" id="expenses-page">
-  <h2 class="section-title">Gestion des dépenses</h2>
-  <p>Enregistrez et suivez les dépenses de votre entreprise.</p>
-
+<h2 class="section-title" id="expenseManagementTitle">Gestion des dépenses</h2>
+<p id="expenseDescription">Enregistrez et suivez les dépenses de votre entreprise.</p>
   <div class="stats">
     <div class="stat">
-      <span>Total des dépenses</span>
+      <span id="expensesTotalLabel">Total des dépenses</span>
       <h3 id="expensesTotal">0 CDF</h3>
-      <small>Dépenses enregistrées</small>
+      <small id="registeredExpensesLabel">Dépenses enregistrées</small>
     </div>
   </div>
 
-  <h3>Nouvelle dépense</h3>
+  <h3 id="newExpenseTitle">Nouvelle dépense</h3>
 
   <form id="expenseForm">
     <input type="hidden" id="expenseId">
 
-    <label>Description de la dépense</label>
+    <label id="expenseTitleLabel">Description de la dépense</label>
     <input type="text" id="expenseTitle" required
       placeholder="Exemple : Achat de fournitures">
 
-    <label>Catégorie</label>
+    <label id="expenseCategoryLabel">Catégorie</label>
     <select id="expenseCategory" required>
       <option value="">Choisir une catégorie</option>
       <option value="Loyer">Loyer</option>
@@ -577,14 +576,14 @@ nav a.active,nav a:hover{background:#303d61;color:white}
       <option value="Autre">Autre</option>
     </select>
 
-    <label>Montant (CDF)</label>
+    <label id="expenseAmountLabel">Montant (CDF)</label>
     <input type="number" id="expenseAmount"
       min="0.01" step="0.01" required placeholder="Montant">
 
-    <label>Date de la dépense</label>
+    <label id="expenseDateLabel">Date de la dépense</label>
     <input type="date" id="expenseDate" required>
 
-    <label>Mode de paiement</label>
+    <label id="expensePaymentLabel">Mode de paiement</label>
     <select id="expensePayment">
       <option value="Espèces">Espèces</option>
       <option value="Mobile Money">Mobile Money</option>
@@ -593,7 +592,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
       <option value="Autre">Autre</option>
     </select>
 
-    <label>Notes (facultatif)</label>
+    <label id="expenseNotesLabel">Notes (facultatif)</label>
     <textarea id="expenseNotes"
       placeholder="Informations complémentaires"></textarea>
 
@@ -609,7 +608,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     <div id="expenseMessage" class="message" role="status"></div>
   </form>
 
-  <h3 style="margin-top:25px">Historique des dépenses</h3>
+  <h3 id="expenseHistoryTitle" style="margin-top:25px">Historique des dépenses</h3>
   <div id="expensesList">Chargement des dépenses...</div>
 </section>
 
@@ -1546,8 +1545,7 @@ profitDescription: language.profitDescription,
     saveSaleButton: language.saveSale,
     salesHistoryTitle: language.salesHistory
   };
-
-  Object.keys(salesElements).forEach(id => {
+   Object.keys(salesElements).forEach(id => {
     const element = $(id);
 
     if (element) {
@@ -1555,8 +1553,34 @@ profitDescription: language.profitDescription,
     }
   });
 
+  // TRADUCTION DE LA PAGE DÉPENSES
+
+  const expenseElements = {
+    expenseManagementTitle: language.expenseManagement,
+    expenseDescription: language.expenseDescription,
+    expensesTotalLabel: language.totalExpenses,
+    registeredExpensesLabel: language.registeredExpenses,
+    newExpenseTitle: language.newExpense,
+    expenseTitleLabel: language.expenseDescriptionField,
+    expenseCategoryLabel: language.category,
+    expenseAmountLabel: language.amountCDF,
+    expenseDateLabel: language.expenseDate,
+    expensePaymentLabel: language.paymentMethod,
+    expenseNotesLabel: language.notesOptional,
+    saveExpenseButton: language.saveExpense,
+    expenseHistoryTitle: language.expenseHistory,
+    cancelExpenseEdit: language.cancelClientEdit
+  };
+
+  Object.keys(expenseElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.textContent = expenseElements[id];
+    }
+  });
+
 }
- 
 
 // CHANGER LA LANGUE
 document.addEventListener("change", function(event) {
