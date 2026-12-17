@@ -1599,11 +1599,32 @@ profitDescription: language.profitDescription,
     taskListTitle: language.taskList
   };
 
-  Object.keys(taskElements).forEach(id => {
+    Object.keys(taskElements).forEach(id => {
     const element = $(id);
 
     if (element) {
       element.textContent = taskElements[id];
+    }
+  });
+
+  // TRADUCTION DE LA PAGE RAPPORTS
+
+  const reportElements = {
+    reportsTitle: language.reportsTitle,
+    reportsDescription: language.reportsDescription,
+    revenueLabel: language.revenue,
+    reportExpensesLabel: language.totalExpenses,
+    reportProfitLabel: language.profit,
+    reportSalesCountLabel: language.salesCount,
+    activitySummaryTitle: language.activitySummary,
+    refreshReports: language.refreshReports
+  };
+
+  Object.keys(reportElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.textContent = reportElements[id];
     }
   });
 
