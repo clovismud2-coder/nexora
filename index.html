@@ -494,17 +494,17 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
       <form id="saleForm">
 
-        <label>Client</label>
+        <label id="saleCustomerLabel">Client</label>
         <select id="saleCustomer">
           <option value="">Client sans compte (facultatif)</option>
         </select>
 
-        <label>Produit ou service</label>
+        <label id="saleProductLabel">Produit ou service</label>
         <select id="saleProduct" required>
           <option value="">Sélectionner un produit ou service</option>
         </select>
 
-        <label>Quantité</label>
+        <label id="saleQuantityLabel">Quantité</label>
         <input
           type="number"
           id="saleQuantity"
@@ -514,7 +514,7 @@ nav a.active,nav a:hover{background:#303d61;color:white}
           required
         >
 
-        <label>Mode de paiement</label>
+        <label id="salePaymentLabel">Mode de paiement</label>
         <select id="salePayment" required>
           <option value="Espèces">Espèces</option>
           <option value="Mobile Money">Mobile Money</option>
