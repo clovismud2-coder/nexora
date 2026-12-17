@@ -614,8 +614,10 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
 <!-- RAPPORTS DE L'ENTREPRISE -->
 <section class="panel" id="reports-page">
-  <h2 class="section-title">Rapports de l'entreprise</h2>
-  <p>Consultez les principales statistiques et les performances de votre entreprise.</p>
+<h2 class="section-title" id="reportsTitle">Rapports de l'entreprise</h2>
+<p id="reportsDescription">
+  Consultez les principales statistiques et les performances de votre entreprise.
+</p>
 
   <div class="stats">
     <div class="stat">
@@ -624,25 +626,24 @@ nav a.active,nav a:hover{background:#303d61;color:white}
     </div>
 
     <div class="stat">
-      <span>Total des dépenses</span>
+      <span id="reportExpensesLabel">Total des dépenses</span>
       <h3 id="reportExpenses">0 CDF</h3>
     </div>
 
     <div class="stat">
-      <span>Bénéfice estimé</span>
+      <span id="reportProfitLabel">Bénéfice estimé</span>
       <h3 id="reportProfit">0 CDF</h3>
     </div>
 
     <div class="stat">
-      <span>Nombre de ventes</span>
+      <span id="reportSalesCountLabel">Nombre de ventes</span>
       <h3 id="reportSalesCount">0</h3>
     </div>
   </div>
 
   <div class="card">
-    <h3>Résumé de l'activité</h3>
-    <p id="reportMessage">
-      Les statistiques seront affichées après le chargement des données.
+    <h3 id="activitySummaryTitle">Résumé de l'activité</h3>
+   <p id="reportMessage">Les statistiques seront affichées après le chargement des données.</p>
     </p>
     <button type="button" id="refreshReports">
       Actualiser les rapports
