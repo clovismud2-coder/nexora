@@ -1526,16 +1526,37 @@ profitDescription: language.profitDescription,
       element.textContent = stockElements[id];
     }
   });
-
   const stockList = $("stockList");
 
   if (stockList && stockList.textContent.includes("Chargement")) {
     stockList.textContent = language.loadingStock;
   }
 
-}
+  // TRADUCTION DE LA PAGE VENTES
 
-  }
+  const salesElements = {
+    salesManagementTitle: language.salesManagement,
+    salesDescription: language.salesDescription,
+    newSaleTitle: language.newSale,
+    saleCustomerLabel: language.customer,
+    saleProductLabel: language.productOrService,
+    saleQuantityLabel: language.quantity,
+    salePaymentLabel: language.paymentMethod,
+    estimatedTotalLabel: language.estimatedTotal,
+    saveSaleButton: language.saveSale,
+    salesHistoryTitle: language.salesHistory
+  };
+
+  Object.keys(salesElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.textContent = salesElements[id];
+    }
+  });
+
+}
+ 
 
 // CHANGER LA LANGUE
 document.addEventListener("change", function(event) {
