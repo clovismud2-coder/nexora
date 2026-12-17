@@ -1113,6 +1113,12 @@ outOfStock: "Rupture de stock",
     total: "Total",
     payment: "Paiement",
     date: "Date",
+    noOrganization: "Aucune entreprise sélectionnée.",
+loadingSales: "Chargement des ventes...",
+noSales: "Aucune vente enregistrée pour le moment.",
+errorLoadingSales: "Erreur de chargement : ",
+errorLoadingDetails: "Erreur de chargement des détails : ",
+unspecifiedPayment: "Non précisé",
 
     expenseManagement: "Gestion des dépenses",
     expenseDescription: "Enregistrez et suivez les dépenses de votre entreprise.",
@@ -1302,6 +1308,12 @@ outOfStock: "Out of stock",
     total: "Total",
     payment: "Payment",
     date: "Date",
+    noOrganization: "No company selected.",
+loadingSales: "Loading sales...",
+noSales: "No sales recorded yet.",
+errorLoadingSales: "Loading error: ",
+errorLoadingDetails: "Error loading details: ",
+unspecifiedPayment: "Not specified",
 
     expenseManagement: "Expense management",
     expenseDescription: "Record and track your business expenses.",
@@ -2548,16 +2560,19 @@ async function loadRecentActivity() {
 }
 
 
-// Charger l'historique des ventes
+// CHARGER L'HISTORIQUE DES VENTES
 async function loadSales() {
   const container = $("salesList");
+  const language = translations[currentLanguage];
+
+  const locale = currentLanguage === "en" ? "en-US" : "fr-FR";
 
   if (!currentOrganization) {
-    container.textContent = "Aucune entreprise sélectionnée.";
+    container.textContent = language.noOrganization;
     return;
   }
 
-  container.textContent = "Chargement des ventes...";
+  container.textContent = language.loadingSales;
 
   const { data: sales, error } = await supabaseClient
     .from("sales")
@@ -2566,12 +2581,13 @@ async function loadSales() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent = "Erreur de chargement : " + error.message;
+    container.textContent =
+      language.errorLoadingSales + error.message;
     return;
   }
 
   if (!sales || sales.length === 0) {
-    container.textContent = "Aucune vente enregistrée pour le moment.";
+    container.textContent = language.noSales;
     return;
   }
 
@@ -2585,9 +2601,18 @@ async function loadSales() {
 
   if (itemsError) {
     container.textContent =
-      "Erreur de chargement des détails : " + itemsError.message;
+      language.errorLoadingDetails + itemsError.message;
     return;
   }
+
+  // Traduire uniquement l'affichage des modes de paiement
+  const paymentLabels = {
+    "Espèces": language.cash,
+    "Mobile Money": language.mobileMoney,
+    "Carte bancaire": language.bankCard,
+    "Virement bancaire": language.bankTransfer,
+    "Autre": language.other
+  };
 
   container.replaceChildren();
 
@@ -2607,7 +2632,7 @@ async function loadSales() {
     const title = document.createElement("h3");
     title.textContent = customer
       ? customer.full_name
-      : "Client sans compte";
+      : language.customerWithoutAccount;
 
     const details = document.createElement("p");
     details.textContent = saleItems.map(item =>
@@ -2616,22 +2641,27 @@ async function loadSales() {
 
     const amount = document.createElement("p");
     amount.textContent =
-      "Total : " +
-      Number(sale.total_amount).toLocaleString("fr-FR");
+      language.total + " : " +
+      Number(sale.total_amount).toLocaleString(locale);
 
     const payment = document.createElement("p");
     payment.textContent =
-      "Paiement : " + (sale.payment_method || "Non précisé");
+      language.payment + " : " +
+      (paymentLabels[sale.payment_method] ||
+       sale.payment_method ||
+       language.unspecifiedPayment);
 
     const date = document.createElement("p");
     date.textContent =
-      "Date : " +
-      new Date(sale.created_at).toLocaleString("fr-FR");
+      language.date + " : " +
+      new Date(sale.created_at).toLocaleString(locale);
 
     card.append(title, details, amount, payment, date);
     container.appendChild(card);
   });
 }
+
+
 
 // CHARGER L'HISTORIQUE DES DEPENSES
 async function loadExpenses() {
