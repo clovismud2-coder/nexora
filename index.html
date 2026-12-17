@@ -1625,7 +1625,64 @@ profitDescription: language.profitDescription,
     }
   });
 
+
+  // TRADUCTION DE LA PAGE PARAMÈTRES
+
+  const settingsElements = {
+    settingsTitle: language.companySettings,
+    settingsDescription: language.settingsDescription,
+    companyInformationTitle: language.companyInformation,
+    currentCompanyNameLabel: language.currentName + " :",
+    newCompanyNameLabel: language.newCompanyName,
+    saveBusinessNameButton: language.saveChanges,
+    userAccountTitle: language.userAccount,
+    currentUserNameLabel: language.currentName + " :",
+    userEmailLabel: "Email :",
+    newManagerNameLabel: language.newManagerName,
+    saveUserNameButton: language.saveName,
+    newEmailLabel: language.newEmail,
+    saveEmailButton: language.changeEmail,
+    changePasswordTitle: language.changePassword,
+    newPasswordLabel: language.newPassword,
+    confirmPasswordLabel: language.confirmPassword,
+    savePasswordButton: language.changePassword,
+    preferencesTitle: language.preferences,
+    appLanguageLabel: language.appLanguage,
+    logoutButton: language.logout
+  };
+
+  Object.keys(settingsElements).forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.textContent = settingsElements[id];
+    }
+  });
+
+  // TRADUCTION DES CHAMPS DE SAISIE DES PARAMÈTRES
+
+  if ($("settingsBusinessNameInput")) {
+    $("settingsBusinessNameInput").placeholder = language.newCompanyName;
+  }
+
+  if ($("settingsUserNameInput")) {
+    $("settingsUserNameInput").placeholder = language.newManagerName;
+  }
+
+  if ($("settingsEmailInput")) {
+    $("settingsEmailInput").placeholder = language.newEmail;
+  }
+
+  if ($("settingsNewPassword")) {
+    $("settingsNewPassword").placeholder = language.newPassword;
+  }
+
+  if ($("settingsConfirmPassword")) {
+    $("settingsConfirmPassword").placeholder = language.confirmPassword;
+  }
+
 }
+
   
 
 // CHANGER LA LANGUE
