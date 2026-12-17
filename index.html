@@ -1136,6 +1136,12 @@ unspecifiedPayment: "Non précisé",
     salaries: "Salaires",
     communication: "Communication",
     rent: "Loyer",
+    loadingExpenses: "Chargement des dépenses...",
+noExpenses: "Aucune dépense enregistrée.",
+amountLabel: "Montant",
+saveExpenseChanges: "Enregistrer les modifications",
+deleteExpenseConfirm: "Voulez-vous vraiment supprimer cette dépense ?",
+unauthorizedDelete: "Suppression non autorisée.",
 
     reportsTitle: "Rapports de l'entreprise",
     reportsDescription: "Consultez les principales statistiques et les performances de votre entreprise.",
@@ -1331,6 +1337,12 @@ unspecifiedPayment: "Not specified",
     salaries: "Salaries",
     communication: "Communication",
     rent: "Rent",
+    loadingExpenses: "Loading expenses...",
+noExpenses: "No expenses recorded.",
+amountLabel: "Amount",
+saveExpenseChanges: "Save changes",
+deleteExpenseConfirm: "Are you sure you want to delete this expense?",
+unauthorizedDelete: "Deletion not authorized.",
 
     reportsTitle: "Business reports",
     reportsDescription: "View your business statistics and performance.",
@@ -2662,18 +2674,19 @@ async function loadSales() {
 }
 
 
-
 // CHARGER L'HISTORIQUE DES DEPENSES
 async function loadExpenses() {
   const container = $("expensesList");
   const totalElement = $("expensesTotal");
+  const language = translations[currentLanguage];
+  const locale = currentLanguage === "en" ? "en-US" : "fr-FR";
 
   if (!currentOrganization) {
-    container.textContent = "Aucune entreprise sélectionnée.";
+    container.textContent = language.noOrganization;
     return;
   }
 
-  container.textContent = "Chargement des dépenses...";
+  container.textContent = language.loadingExpenses;
 
   const { data: expenses, error } = await supabaseClient
     .from("expenses")
@@ -2682,7 +2695,7 @@ async function loadExpenses() {
     .order("expense_date", { ascending: false });
 
   if (error) {
-    container.textContent = "Erreur : " + error.message;
+    container.textContent = language.errorLabel + error.message;
     console.error(error);
     return;
   }
@@ -2694,13 +2707,35 @@ async function loadExpenses() {
     0
   );
 
-  totalElement.textContent = total.toLocaleString("fr-FR") + " CDF";
+  totalElement.textContent =
+    total.toLocaleString(locale) + " CDF";
+
   container.replaceChildren();
 
   if (!records.length) {
-    container.textContent = "Aucune dépense enregistrée.";
+    container.textContent = language.noExpenses;
     return;
   }
+
+  // Traduction des catégories sans modifier les valeurs enregistrées
+  const categoryLabels = {
+    "Loyer": language.rent,
+    "Transport": language.transport,
+    "Électricité": language.electricity,
+    "Salaires": language.salaries,
+    "Fournitures": language.supplies,
+    "Communication": language.communication,
+    "Autre": language.other
+  };
+
+  // Traduction des paiements uniquement pour l'affichage
+  const paymentLabels = {
+    "Espèces": language.cash,
+    "Mobile Money": language.mobileMoney,
+    "Carte bancaire": language.bankCard,
+    "Virement bancaire": language.bankTransfer,
+    "Autre": language.other
+  };
 
   records.forEach(expense => {
     const card = document.createElement("div");
@@ -2711,19 +2746,30 @@ async function loadExpenses() {
     title.textContent = expense.title;
 
     const category = document.createElement("p");
-    category.textContent = "Catégorie : " + (expense.category || "Autre");
+    category.textContent =
+      language.category + " : " +
+      (categoryLabels[expense.category] ||
+       expense.category ||
+       language.other);
 
     const amount = document.createElement("p");
     amount.textContent =
-      "Montant : " +
-      Number(expense.amount).toLocaleString("fr-FR") + " CDF";
+      language.amountLabel + " : " +
+      Number(expense.amount).toLocaleString(locale) + " CDF";
 
     const date = document.createElement("p");
-    date.textContent = "Date : " + expense.expense_date;
+    const expenseDate = expense.expense_date
+      ? new Date(expense.expense_date + "T00:00:00").toLocaleDateString(locale)
+      : "";
+
+    date.textContent = language.date + " : " + expenseDate;
 
     const payment = document.createElement("p");
     payment.textContent =
-      "Paiement : " + (expense.payment_method || "Non précisé");
+      language.payment + " : " +
+      (paymentLabels[expense.payment_method] ||
+       expense.payment_method ||
+       language.unspecifiedPayment);
 
     const notes = document.createElement("p");
     notes.textContent = expense.notes || "";
@@ -2733,7 +2779,7 @@ async function loadExpenses() {
 
     const editButton = document.createElement("button");
     editButton.type = "button";
-    editButton.textContent = "Modifier";
+    editButton.textContent = language.edit;
 
     editButton.addEventListener("click", () => {
       $("expenseId").value = expense.id;
@@ -2744,18 +2790,18 @@ async function loadExpenses() {
       $("expensePayment").value = expense.payment_method || "Espèces";
       $("expenseNotes").value = expense.notes || "";
 
-      $("saveExpenseButton").textContent = "Enregistrer les modifications";
+      $("saveExpenseButton").textContent = language.saveExpenseChanges;
       $("cancelExpenseEdit").hidden = false;
       $("expenseForm").scrollIntoView({ behavior: "smooth" });
     });
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
-    deleteButton.textContent = "Supprimer";
+    deleteButton.textContent = language.delete;
     deleteButton.className = "delete-button";
 
     deleteButton.addEventListener("click", async () => {
-      if (!confirm("Voulez-vous vraiment supprimer cette dépense ?")) return;
+      if (!confirm(language.deleteExpenseConfirm)) return;
 
       deleteButton.disabled = true;
 
@@ -2769,7 +2815,7 @@ async function loadExpenses() {
           .maybeSingle();
 
         if (error) throw error;
-        if (!data) throw new Error("Suppression non autorisée.");
+        if (!data) throw new Error(language.unauthorizedDelete);
 
         await loadExpenses();
         await loadDashboardStats();
@@ -2787,6 +2833,7 @@ async function loadExpenses() {
     container.appendChild(card);
   });
 }
+
 
 
    
