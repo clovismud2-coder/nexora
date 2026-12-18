@@ -1727,9 +1727,8 @@ profitDescription: language.profitDescription,
     }
   });
 
-
 // CHANGER LA LANGUE
-document.addEventListener("change", async function(event) {
+document.addEventListener("change", function(event) {
 
   if (event.target && event.target.id === "appLanguage") {
 
@@ -1737,27 +1736,8 @@ document.addEventListener("change", async function(event) {
 
     localStorage.setItem("nexora_language", currentLanguage);
 
-    // Traduire les éléments fixes
     applyLanguage();
 
-    // Actualiser les listes déjà chargées
-    if (clientsCache.length > 0) {
-      displayCustomers();
-    }
-
-    if (currentOrganization) {
-      await loadProducts();
-      await loadSales();
-      await loadExpenses();
-
-      if (typeof window.loadTasks === "function") {
-        await window.loadTasks();
-      }
-
-      await loadRecentActivity();
-    }
-
-    // Message de confirmation
     const message = $("languageMessage");
 
     if (message) {
