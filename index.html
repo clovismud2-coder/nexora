@@ -3199,37 +3199,17 @@ if (loginForm) {
   });
 }
 
-
-// BOUTON BASCULER ENTRE INSCRIPTION ET CONNEXION
-const switchAuthButton = $("switchAuth");
+// TEST DIRECT DU BOUTON switchAuth
+const switchAuthButton = document.getElementById("switchAuth");
 
 if (switchAuthButton) {
-  switchAuthButton.onclick = function(event) {
-    event.preventDefault();
-
-    const registerForm = $("registerForm");
-    const loginForm = $("loginForm");
-
-    const showLogin = !registerForm.hidden;
-
-    registerForm.hidden = showLogin;
-    loginForm.hidden = !showLogin;
-
-    $("authSubtitle").textContent = showLogin
-      ? "Connectez-vous à votre espace professionnel"
-      : "Créez votre espace professionnel";
-
-    $("switchText").textContent = showLogin
-      ? "Vous n'avez pas de compte ?"
-      : "Déjà inscrit ?";
-
-    switchAuthButton.textContent = showLogin
-      ? "Créer un compte"
-      : "Se connecter";
-
-    showMessage("authMessage", "");
+  switchAuthButton.onclick = function() {
+    alert("Le bouton switchAuth reçoit bien le clic !");
   };
+} else {
+  alert("ERREUR : bouton switchAuth introuvable !");
 }
+
 
 // DÉCONNEXION
 $("logoutButton").addEventListener("click", async function() {
