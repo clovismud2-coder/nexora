@@ -1727,34 +1727,9 @@ profitDescription: language.profitDescription,
     }
   });
 
-  // TRADUCTION DES CHAMPS DE SAISIE DES PARAMÈTRES
-
-  if ($("settingsBusinessNameInput")) {
-    $("settingsBusinessNameInput").placeholder = language.newCompanyName;
-  }
-
-  if ($("settingsUserNameInput")) {
-    $("settingsUserNameInput").placeholder = language.newManagerName;
-  }
-
-  if ($("settingsEmailInput")) {
-    $("settingsEmailInput").placeholder = language.newEmail;
-  }
-
-  if ($("settingsNewPassword")) {
-    $("settingsNewPassword").placeholder = language.newPassword;
-  }
-
-  if ($("settingsConfirmPassword")) {
-    $("settingsConfirmPassword").placeholder = language.confirmPassword;
-  }
-
-}
-
-  
 
 // CHANGER LA LANGUE
-document.addEventListener("change", function(event) {
+document.addEventListener("change", async function(event) {
 
   if (event.target && event.target.id === "appLanguage") {
 
@@ -1762,8 +1737,27 @@ document.addEventListener("change", function(event) {
 
     localStorage.setItem("nexora_language", currentLanguage);
 
+    // Traduire les éléments fixes
     applyLanguage();
 
+    // Actualiser les listes déjà chargées
+    if (clientsCache.length > 0) {
+      displayCustomers();
+    }
+
+    if (currentOrganization) {
+      await loadProducts();
+      await loadSales();
+      await loadExpenses();
+
+      if (typeof window.loadTasks === "function") {
+        await window.loadTasks();
+      }
+
+      await loadRecentActivity();
+    }
+
+    // Message de confirmation
     const message = $("languageMessage");
 
     if (message) {
