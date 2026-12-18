@@ -3199,17 +3199,15 @@ if (loginForm) {
   });
 }
 
-// TEST DIRECT DU BOUTON switchAuth
-const switchAuthButton = document.getElementById("switchAuth");
+
+// GESTION DU BOUTON INSCRIPTION / CONNEXION
+const switchAuthButton = $("switchAuth");
 
 if (switchAuthButton) {
-  switchAuthButton.onclick = function() {
-    alert("Le bouton switchAuth reçoit bien le clic !");
-  };
-} else {
-  alert("ERREUR : bouton switchAuth introuvable !");
+  switchAuthButton.addEventListener("click", function() {
+    switchAuthMode();
+  });
 }
-
 
 // DÉCONNEXION
 $("logoutButton").addEventListener("click", async function() {
