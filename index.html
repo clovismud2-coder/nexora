@@ -3880,10 +3880,31 @@ menuLinks.forEach(link => {
 showNexoraSection("dashboard-page");
 
 
-// LANGUE
-$("language").addEventListener("change", function() {
-  document.documentElement.lang = this.value;
-});
+
+ // LANGUE
+const languageSelector = $("language");
+
+if (languageSelector) {
+  languageSelector.addEventListener("change", function() {
+    document.documentElement.lang = this.value;
+  });
+}
+
+ // AFFICHER LE FORMULAIRE DE RECUPERATION
+function showRecoveryForm() {
+  $("authPage").hidden = false;
+  $("app").hidden = true;
+
+  $("registerForm").hidden = true;
+  $("loginForm").hidden = true;
+  $("resetPasswordForm").hidden = false;
+
+  const switchContainer = $("switchAuth").parentElement;
+
+  if (switchContainer) {
+    switchContainer.hidden = true;
+  }
+}
 
 
 // RESTAURER LA SESSION
