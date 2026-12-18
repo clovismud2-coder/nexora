@@ -3205,8 +3205,18 @@ if (loginForm) {
 
 
 
-// CHANGEMENT INSCRIPTION / CONNEXION
-$("switchAuth").addEventListener("click", switchAuthMode);
+// TEST DU BOUTON INSCRIPTION / CONNEXION
+const switchAuthButton = $("switchAuth");
+
+if (switchAuthButton) {
+  switchAuthButton.addEventListener("click", function(event) {
+    event.preventDefault();
+
+    console.log("NEXORA : clic sur le bouton switchAuth détecté");
+
+    switchAuthMode();
+  });
+}
 // DÉCONNEXION
 $("logoutButton").addEventListener("click", async function() {
   this.disabled = true;
