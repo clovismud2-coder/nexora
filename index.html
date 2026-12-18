@@ -1166,6 +1166,13 @@ unauthorizedDelete: "Suppression non autorisée.",
     taskList: "Liste des tâches",
     overdue: "En retard",
     complete: "Terminer",
+    loadingTasks: "Chargement des tâches...",
+noTasks: "Aucune tâche enregistrée pour le moment.",
+cannotLoadTasks: "Impossible de charger les tâches.",
+noDate: "Aucune date",
+completedStatus: "Terminée",
+inProgress: "En cours",
+reopenTask: "Réouvrir",
 
     companySettings: "Paramètres",
     settingsDescription: "Gérez les informations et les préférences de votre espace professionnel.",
@@ -1367,6 +1374,13 @@ unauthorizedDelete: "Deletion not authorized.",
     taskList: "Task list",
     overdue: "Overdue",
     complete: "Complete",
+    loadingTasks: "Loading tasks...",
+noTasks: "No tasks recorded yet.",
+cannotLoadTasks: "Unable to load tasks.",
+noDate: "No date",
+completedStatus: "Completed",
+inProgress: "In progress",
+reopenTask: "Reopen",
 
     companySettings: "Settings",
     settingsDescription: "Manage your workspace information and preferences.",
@@ -1995,15 +2009,18 @@ function taskEscapeHTML(value) {
   })[char]);
 }
 
-
 // CHARGER LES TACHES
 window.loadTasks = async function loadTasks() {
   const container = $("tasksList");
+  const language = translations[currentLanguage];
+  const locale = currentLanguage === "en" ? "en-US" : "fr-FR";
 
   if (!currentOrganization) {
-    container.textContent = "Aucune entreprise sélectionnée.";
+    container.textContent = language.noOrganization;
     return;
   }
+
+  container.textContent = language.loadingTasks;
 
   const { data, error } = await supabaseClient
     .from("tasks")
@@ -2013,7 +2030,7 @@ window.loadTasks = async function loadTasks() {
 
   if (error) {
     console.error("Erreur chargement tâches :", error);
-    container.textContent = "Impossible de charger les tâches.";
+    container.textContent = language.cannotLoadTasks;
     return;
   }
 
@@ -2032,7 +2049,7 @@ window.loadTasks = async function loadTasks() {
   $("tasksOverdue").textContent = overdue;
 
   if (tasksCache.length === 0) {
-    container.innerHTML = "<p>Aucune tâche enregistrée pour le moment.</p>";
+    container.textContent = language.noTasks;
     return;
   }
 
@@ -2041,8 +2058,8 @@ window.loadTasks = async function loadTasks() {
       !task.completed && task.due_date && task.due_date < today;
 
     const dateText = task.due_date
-      ? new Date(task.due_date + "T00:00:00").toLocaleDateString("fr-FR")
-      : "Aucune date";
+      ? new Date(task.due_date + "T00:00:00").toLocaleDateString(locale)
+      : language.noDate;
 
     return `
       <div class="task-item" style="padding:15px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px;">
@@ -2050,33 +2067,36 @@ window.loadTasks = async function loadTasks() {
           ${taskEscapeHTML(task.title)}
         </h4>
 
-        <p>Date d'échéance : ${dateText}</p>
+        <p>${language.dueDate} : ${dateText}</p>
 
         <p>
           ${task.completed
-            ? "Terminée"
+            ? language.completedStatus
             : isOverdue
-              ? "En retard"
-              : "En cours"}
+              ? language.overdue
+              : language.inProgress}
         </p>
 
         <button type="button" data-task-action="toggle" data-task-id="${task.id}">
-          ${task.completed ? "Réouvrir" : "Terminer"}
+          ${task.completed ? language.reopenTask : language.complete}
         </button>
 
         <button type="button" data-task-action="edit" data-task-id="${task.id}">
-          Modifier
+          ${language.edit}
         </button>
 
         ${["owner", "admin"].includes(currentRole) ? `
           <button type="button" data-task-action="delete" data-task-id="${task.id}">
-            Supprimer
+            ${language.delete}
           </button>
         ` : ""}
       </div>
     `;
   }).join("");
 };
+
+
+
 
 // REINITIALISER LE FORMULAIRE
 function resetTaskForm() {
