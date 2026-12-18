@@ -3200,19 +3200,37 @@ if (loginForm) {
 }
 
 
-
-// TEST DU BOUTON INSCRIPTION / CONNEXION
+// BOUTON BASCULER ENTRE INSCRIPTION ET CONNEXION
 const switchAuthButton = $("switchAuth");
 
 if (switchAuthButton) {
-  switchAuthButton.addEventListener("click", function(event) {
+  switchAuthButton.onclick = function(event) {
     event.preventDefault();
 
-    console.log("NEXORA : clic sur le bouton switchAuth détecté");
+    const registerForm = $("registerForm");
+    const loginForm = $("loginForm");
 
-    switchAuthMode();
-  });
+    const showLogin = !registerForm.hidden;
+
+    registerForm.hidden = showLogin;
+    loginForm.hidden = !showLogin;
+
+    $("authSubtitle").textContent = showLogin
+      ? "Connectez-vous à votre espace professionnel"
+      : "Créez votre espace professionnel";
+
+    $("switchText").textContent = showLogin
+      ? "Vous n'avez pas de compte ?"
+      : "Déjà inscrit ?";
+
+    switchAuthButton.textContent = showLogin
+      ? "Créer un compte"
+      : "Se connecter";
+
+    showMessage("authMessage", "");
+  };
 }
+
 // DÉCONNEXION
 $("logoutButton").addEventListener("click", async function() {
   this.disabled = true;
