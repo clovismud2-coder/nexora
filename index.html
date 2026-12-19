@@ -2286,8 +2286,21 @@ function showApp() {
 }
 
 function switchAuthMode() {
-  showAuth($("registerForm").hidden ? "register" : "login");
+  const registerForm = $("registerForm");
+  const loginForm = $("loginForm");
+
+  if (!registerForm || !loginForm) {
+    console.error("NEXORA : formulaire introuvable.");
+    return;
+  }
+
+  if (registerForm.hidden === false) {
+    showAuth("login");
+  } else {
+    showAuth("register");
+  }
 }
+
 
 // TROUVER OU CRÉER L'ENTREPRISE
 async function ensureOrganization(user) {
