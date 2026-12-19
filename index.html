@@ -3212,16 +3212,20 @@ if (loginForm) {
   });
 }
 
-
-// GESTION DU BOUTON INSCRIPTION / CONNEXION
+// TEST DU BOUTON INSCRIPTION / CONNEXION
 const switchAuthButton = $("switchAuth");
 
 if (switchAuthButton) {
   switchAuthButton.addEventListener("click", function() {
-    switchAuthMode();
-  });
-}
 
+    alert("NEXORA : clic sur le bouton détecté.");
+
+    switchAuthMode();
+
+  });
+} else {
+  alert("NEXORA : bouton switchAuth introuvable.");
+}
 // DÉCONNEXION
 $("logoutButton").addEventListener("click", async function() {
   this.disabled = true;
