@@ -1200,6 +1200,9 @@ reopenTask: "Réouvrir",
     confirmPassword: "Confirmer le nouveau mot de passe",
     preferences: "Préférences",
     appLanguage: "Langue de l'application",
+    selectExpenseCategory: "Choisir une catégorie",
+expenseTitlePlaceholder: "Exemple : Achat de fournitures",
+expenseNotesPlaceholder: "Informations complémentaires",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   },
@@ -1421,6 +1424,9 @@ reopenTask: "Reopen",
     confirmPassword: "Confirm new password",
     preferences: "Preferences",
     appLanguage: "Application language",
+    selectExpenseCategory: "Select a category",
+expenseTitlePlaceholder: "Example: Purchase of supplies",
+expenseNotesPlaceholder: "Additional information",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   }
@@ -1749,13 +1755,16 @@ if (productPriceInput) {
     }
   });
   // TRADUCTION DES CHAMPS DE SAISIE DES PARAMÈTRES
-
 const placeholders = {
   settingsBusinessNameInput: language.businessNamePlaceholder,
   settingsUserNameInput: language.managerNamePlaceholder,
   settingsEmailInput: language.emailPlaceholder,
   settingsNewPassword: language.newPasswordPlaceholder,
-  settingsConfirmPassword: language.confirmPasswordPlaceholder
+  settingsConfirmPassword: language.confirmPasswordPlaceholder,
+
+  expenseTitle: language.expenseTitlePlaceholder,
+  expenseAmount: language.amountLabel,
+  expenseNotes: language.expenseNotesPlaceholder
 };
 
 Object.keys(placeholders).forEach(id => {
@@ -1803,7 +1812,10 @@ translateOption("salePayment", "Mobile Money", language.mobileMoney);
 translateOption("salePayment", "Carte bancaire", language.bankCard);
 translateOption("salePayment", "Virement bancaire", language.bankTransfer);
 translateOption("salePayment", "Autre", language.other);
-
+translateEmptyOption(
+  "expenseCategory",
+  language.selectExpenseCategory
+);
 // DÉPENSES
 
 translateOption("expenseCategory", "Loyer", language.rent);
