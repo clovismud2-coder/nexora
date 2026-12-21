@@ -1112,6 +1112,13 @@ outOfStock: "Rupture de stock",
     bankTransfer: "Virement bancaire",
     other: "Autre",
     customerWithoutAccount: "Client sans compte",
+    guestCustomerOptional: "Client sans compte (facultatif)",
+selectProductOrService: "Sélectionner un produit ou service",
+businessNamePlaceholder: "Entrez le nom de votre entreprise",
+managerNamePlaceholder: "Entrez votre nom",
+emailPlaceholder: "Entrez votre nouvelle adresse e-mail",
+newPasswordPlaceholder: "Nouveau mot de passe",
+confirmPasswordPlaceholder: "Confirmez le mot de passe",
     total: "Total",
     payment: "Paiement",
     date: "Date",
@@ -1326,6 +1333,13 @@ outOfStock: "Out of stock",
     bankTransfer: "Bank transfer",
     other: "Other",
     customerWithoutAccount: "Guest customer",
+    guestCustomerOptional: "Guest customer (optional)",
+selectProductOrService: "Select a product or service",
+businessNamePlaceholder: "Enter your company name",
+managerNamePlaceholder: "Enter your name",
+emailPlaceholder: "Enter your new email address",
+newPasswordPlaceholder: "New password",
+confirmPasswordPlaceholder: "Confirm your password",
     total: "Total",
     payment: "Payment",
     date: "Date",
@@ -1564,9 +1578,21 @@ profitDescription: language.profitDescription,
     }
   });
 
-  $("productName").placeholder = language.productNamePlaceholder;
-  $("productDescription").placeholder = language.productDescriptionPlaceholder;
-  $("productPrice").placeholder = language.productPricePlaceholder;
+  const productNameInput = $("productName");
+const productDescriptionInput = $("productDescription");
+const productPriceInput = $("productPrice");
+
+if (productNameInput) {
+  productNameInput.placeholder = language.productNamePlaceholder;
+}
+
+if (productDescriptionInput) {
+  productDescriptionInput.placeholder = language.productDescriptionPlaceholder;
+}
+
+if (productPriceInput) {
+  productPriceInput.placeholder = language.productPricePlaceholder;
+}
 
   // TRADUCTION DE LA PAGE STOCK
 
@@ -1722,8 +1748,84 @@ profitDescription: language.profitDescription,
       element.textContent = settingsElements[id];
     }
   });
-    }
+  // TRADUCTION DES CHAMPS DE SAISIE DES PARAMÈTRES
 
+const placeholders = {
+  settingsBusinessNameInput: language.businessNamePlaceholder,
+  settingsUserNameInput: language.managerNamePlaceholder,
+  settingsEmailInput: language.emailPlaceholder,
+  settingsNewPassword: language.newPasswordPlaceholder,
+  settingsConfirmPassword: language.confirmPasswordPlaceholder
+};
+
+Object.keys(placeholders).forEach(id => {
+  const element = $(id);
+
+  if (element) {
+    element.placeholder = placeholders[id];
+  }
+});
+
+// TRADUCTION DES OPTIONS DES MENUS DÉROULANTS
+
+function translateOption(selectId, optionValue, translatedText) {
+  const select = $(selectId);
+
+  if (!select) return;
+
+  const option = Array.from(select.options).find(
+    item => item.value === optionValue
+  );
+
+  if (option) {
+    option.textContent = translatedText;
+  }
+}
+
+function translateEmptyOption(selectId, translatedText) {
+  translateOption(selectId, "", translatedText);
+}
+
+// VENTES
+
+translateEmptyOption(
+  "saleCustomer",
+  language.guestCustomerOptional
+);
+
+translateEmptyOption(
+  "saleProduct",
+  language.selectProductOrService
+);
+
+translateOption("salePayment", "Espèces", language.cash);
+translateOption("salePayment", "Mobile Money", language.mobileMoney);
+translateOption("salePayment", "Carte bancaire", language.bankCard);
+translateOption("salePayment", "Virement bancaire", language.bankTransfer);
+translateOption("salePayment", "Autre", language.other);
+
+// DÉPENSES
+
+translateOption("expenseCategory", "Loyer", language.rent);
+translateOption("expenseCategory", "Transport", language.transport);
+translateOption("expenseCategory", "Électricité", language.electricity);
+translateOption("expenseCategory", "Salaires", language.salaries);
+translateOption("expenseCategory", "Fournitures", language.supplies);
+translateOption("expenseCategory", "Communication", language.communication);
+translateOption("expenseCategory", "Autre", language.other);
+
+translateOption("expensePayment", "Espèces", language.cash);
+translateOption("expensePayment", "Mobile Money", language.mobileMoney);
+translateOption("expensePayment", "Carte bancaire", language.bankCard);
+translateOption("expensePayment", "Virement bancaire", language.bankTransfer);
+translateOption("expensePayment", "Autre", language.other);
+
+// TYPE DE PRODUIT
+
+translateOption("productType", "product", language.product);
+translateOption("productType", "service", language.service);
+    }
+   
 // CHANGER LA LANGUE
 document.addEventListener("change", async function(event) {
 
