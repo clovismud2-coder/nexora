@@ -1209,6 +1209,8 @@ estimatedTotalLabel: "Montant total estimé",
     invalidSale: "Veuillez vérifier les informations de la vente.",
 savingSale: "Enregistrement...",
 saleSaved: "Vente enregistrée avec succès !",
+    loadingReports: "Chargement des rapports...",
+reportSummary: "Votre entreprise a réalisé {count} vente(s). Le bénéfice estimé est de {profit} CDF.",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   },
@@ -1439,6 +1441,8 @@ estimatedTotalLabel: "Estimated total",
     invalidSale: "Please check the sale information.",
 savingSale: "Saving...",
 saleSaved: "Sale successfully recorded!",
+    loadingReports: "Loading reports...",
+reportSummary: "Your business made {count} sale(s). The estimated profit is {profit} CDF.",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   }
@@ -4156,13 +4160,16 @@ initializeApp();
 window.loadReports = async function loadReports() {
   if (!currentOrganization) return;
 
+  const language = translations[currentLanguage];
+  const locale = currentLanguage === "en" ? "en-US" : "fr-FR";
+
   const revenueElement = $("reportRevenue");
   const expensesElement = $("reportExpenses");
   const profitElement = $("reportProfit");
   const salesCountElement = $("reportSalesCount");
   const messageElement = $("reportMessage");
 
-  messageElement.textContent = "Chargement des rapports...";
+  messageElement.textContent = language.loadingReports;
 
   try {
     const [salesResult, expensesResult] = await Promise.all([
@@ -4191,28 +4198,26 @@ window.loadReports = async function loadReports() {
     const salesCount = (salesResult.data || []).length;
 
     revenueElement.textContent =
-      totalRevenue.toLocaleString("fr-FR") + " CDF";
+      totalRevenue.toLocaleString(locale) + " CDF";
 
     expensesElement.textContent =
-      totalExpenses.toLocaleString("fr-FR") + " CDF";
+      totalExpenses.toLocaleString(locale) + " CDF";
 
     profitElement.textContent =
-      profit.toLocaleString("fr-FR") + " CDF";
+      profit.toLocaleString(locale) + " CDF";
 
     salesCountElement.textContent =
-      salesCount.toLocaleString("fr-FR");
+      salesCount.toLocaleString(locale);
 
     messageElement.textContent =
-      "Votre entreprise a réalisé " +
-      salesCount.toLocaleString("fr-FR") +
-      " vente(s). Le bénéfice estimé est de " +
-      profit.toLocaleString("fr-FR") +
-      " CDF.";
+      language.reportSummary
+        .replace("{count}", salesCount.toLocaleString(locale))
+        .replace("{profit}", profit.toLocaleString(locale));
 
   } catch (error) {
     console.error("Erreur rapports NEXORA :", error);
     messageElement.textContent =
-      "Impossible de charger les rapports : " + error.message;
+      language.errorLabel + error.message;
   }
 };
 
