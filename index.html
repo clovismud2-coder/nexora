@@ -2517,8 +2517,14 @@ function populateSaleCustomers() {
   const select = $("saleCustomer");
   if (!select) return;
 
-  select.innerHTML =
-    '<option value="">Client sans compte (facultatif)</option>';
+  const language = translations[currentLanguage];
+
+  select.replaceChildren();
+
+  const emptyOption = document.createElement("option");
+  emptyOption.value = "";
+  emptyOption.textContent = language.guestCustomerOptional;
+  select.appendChild(emptyOption);
 
   clientsCache.forEach(client => {
     const option = document.createElement("option");
@@ -2527,6 +2533,8 @@ function populateSaleCustomers() {
     select.appendChild(option);
   });
 }
+
+
 
 // Remplir la liste des produits
 function populateSaleProducts() {
