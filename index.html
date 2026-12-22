@@ -3456,12 +3456,15 @@ $("cancelClientEdit").addEventListener("click", function() {
 
 
 
+
 // CHARGER ET AFFICHER LES CLIENTS
 
 async function loadCustomers() {
   if (!currentOrganization) return;
 
-  $("clientList").textContent = "Chargement des clients...";
+  const language = translations[currentLanguage];
+
+  $("clientList").textContent = language.loadingCustomers;
 
   const { data, error } = await supabaseClient
     .from("customers")
@@ -3470,7 +3473,8 @@ async function loadCustomers() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("clientList").textContent = "Erreur : " + error.message;
+    $("clientList").textContent =
+      language.errorLabel + error.message;
     return;
   }
 
