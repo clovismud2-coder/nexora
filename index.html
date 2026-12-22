@@ -2536,22 +2536,31 @@ function populateSaleCustomers() {
 
 
 
+
 // Remplir la liste des produits
 function populateSaleProducts() {
   const select = $("saleProduct");
   if (!select) return;
 
-  select.innerHTML =
-    '<option value="">Sélectionner un produit ou service</option>';
+  const language = translations[currentLanguage];
+  const locale = currentLanguage === "en" ? "en-US" : "fr-FR";
+
+  select.replaceChildren();
+
+  const emptyOption = document.createElement("option");
+  emptyOption.value = "";
+  emptyOption.textContent = language.selectProductOrService;
+  select.appendChild(emptyOption);
 
   productsCache.forEach(product => {
     const option = document.createElement("option");
     option.value = product.id;
     option.textContent =
-      `${product.name} — ${Number(product.price).toLocaleString("fr-FR")}`;
+      `${product.name} — ${Number(product.price).toLocaleString(locale)}`;
     select.appendChild(option);
   });
 }
+
 
 // Calculer le montant total
 function updateSaleTotal() {
