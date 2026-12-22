@@ -1848,6 +1848,53 @@ translateOption("expensePayment", "Autre", language.other);
 
 translateOption("productType", "product", language.product);
 translateOption("productType", "service", language.service);
+  
+// ACTUALISER LES MENUS DE VENTE SELON LA LANGUE
+
+const customerSelect = $("saleCustomer");
+const productSelect = $("saleProduct");
+
+const selectedCustomer = customerSelect
+  ? customerSelect.value
+  : "";
+
+const selectedProduct = productSelect
+  ? productSelect.value
+  : "";
+
+if (typeof populateSaleCustomers === "function") {
+  populateSaleCustomers();
+}
+
+if (typeof populateSaleProducts === "function") {
+  populateSaleProducts();
+}
+
+// Conserver le client précédemment sélectionné
+if (
+  customerSelect &&
+  Array.from(customerSelect.options).some(
+    option => option.value === selectedCustomer
+  )
+) {
+  customerSelect.value = selectedCustomer;
+}
+
+// Conserver le produit précédemment sélectionné
+if (
+  productSelect &&
+  Array.from(productSelect.options).some(
+    option => option.value === selectedProduct
+  )
+) {
+  productSelect.value = selectedProduct;
+}
+
+// Actualiser le montant estimé
+if (typeof updateSaleTotal === "function") {
+  updateSaleTotal();
+}
+
     }
    
 // CHANGER LA LANGUE
