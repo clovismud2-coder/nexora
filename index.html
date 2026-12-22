@@ -1206,6 +1206,9 @@ expenseNotesPlaceholder: "Informations complémentaires",
     selectCustomer: "Client sans compte (facultatif)",
 selectProductOrService: "Sélectionner un produit ou service",
 estimatedTotalLabel: "Montant total estimé",
+    invalidSale: "Veuillez vérifier les informations de la vente.",
+savingSale: "Enregistrement...",
+saleSaved: "Vente enregistrée avec succès !",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   },
@@ -1433,6 +1436,9 @@ expenseNotesPlaceholder: "Additional information",
     selectCustomer: "Guest customer (optional)",
 selectProductOrService: "Select a product or service",
 estimatedTotalLabel: "Estimated total",
+    invalidSale: "Please check the sale information.",
+savingSale: "Saving...",
+saleSaved: "Sale successfully recorded!",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   }
@@ -2571,9 +2577,11 @@ function updateSaleTotal() {
     item => item.id === productId
   );
 
+  const locale = currentLanguage === "en" ? "en-US" : "fr-FR";
+
   $("saleTotal").textContent =
     product && quantity > 0
-      ? (Number(product.price) * quantity).toLocaleString("fr-FR")
+      ? (Number(product.price) * quantity).toLocaleString(locale)
       : "0";
 }
 
@@ -3017,12 +3025,14 @@ async function loadExpenses() {
 $("saleProduct").addEventListener("change", updateSaleTotal);
 $("saleQuantity").addEventListener("input", updateSaleTotal);
 
+
 // Enregistrer une vente
 $("saleForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const message = $("saleMessage");
   const button = $("saveSaleButton");
+  const language = translations[currentLanguage];
 
   const productId = $("saleProduct").value;
   const quantity = Number($("saleQuantity").value);
@@ -3035,13 +3045,12 @@ $("saleForm").addEventListener("submit", async function(event) {
     !Number.isInteger(quantity) ||
     quantity <= 0
   ) {
-    message.textContent =
-      "Veuillez vérifier les informations de la vente.";
+    message.textContent = language.invalidSale;
     return;
   }
 
   button.disabled = true;
-  button.textContent = "Enregistrement...";
+  button.textContent = language.savingSale;
   message.textContent = "";
 
   try {
@@ -3058,26 +3067,26 @@ $("saleForm").addEventListener("submit", async function(event) {
 
     if (error) throw error;
 
-    message.textContent = "Vente enregistrée avec succès !";
+    message.textContent = language.saleSaved;
     message.className = "message success";
 
     this.reset();
     $("saleQuantity").value = "1";
 
     await loadProducts();
-    populateSaleProducts();
     await loadSales();
-await loadDashboardStats();
+    await loadDashboardStats();
     await loadRecentActivity();
-updateSaleTotal();
+
+    updateSaleTotal();
 
   } catch (error) {
-    message.textContent = "Erreur : " + error.message;
+    message.textContent = language.errorLabel + error.message;
     message.className = "message error";
 
   } finally {
     button.disabled = false;
-    button.textContent = "Enregistrer la vente";
+    button.textContent = language.saveSale;
   }
 });
 
@@ -3750,6 +3759,7 @@ async function loadProducts() {
   }
 
   productsCache = data || [];
+  populateSaleProducts();
 
   $("productCount").textContent = productsCache.length;
 
