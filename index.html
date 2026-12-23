@@ -720,22 +720,29 @@ nav a.active,nav a:hover{background:#303d61;color:white}
   </div>
   
 
+
 <!-- PARAMÈTRES NEXORA -->
 <section class="panel" id="settings-page">
+
   <h2 class="section-title" id="settingsTitle">Paramètres</h2>
-<p id="settingsDescription">
-  Gérez les informations et les préférences de votre espace professionnel.
-</p>
+
+  <p id="settingsDescription">
+    Gérez les informations et les préférences de votre espace professionnel.
+  </p>
+
+  <!-- INFORMATIONS DE L'ENTREPRISE -->
   <div class="card">
+
     <h3 id="companyInformationTitle">Informations de l'entreprise</h3>
 
     <p>
-      Nom actuel :
-      <p><span id="currentCompanyNameLabel">Nom actuel :</span> <strong id="settingsBusinessName">Chargement...</strong></p>
+      <span id="currentCompanyNameLabel">Nom actuel :</span>
+      <strong id="settingsBusinessName">Chargement...</strong>
     </p>
 
     <form id="settingsBusinessForm">
-      <label for="settingsBusinessNameInput" id="newCompanyNameLabel">Nouveau nom de l'entreprise</label>
+
+      <label for="settingsBusinessNameInput" id="newCompanyNameLabel">
         Nouveau nom de l'entreprise
       </label>
 
@@ -751,114 +758,136 @@ nav a.active,nav a:hover{background:#303d61;color:white}
       </button>
 
       <p id="settingsBusinessMessage" class="message"></p>
+
     </form>
+
   </div>
 
-<div class="card">
-  <h3 id="userAccountTitle">Compte utilisateur</h3>
+  <!-- COMPTE UTILISATEUR -->
+  <div class="card">
 
-  <p>Nom actuel :
-    <p><span id="currentUserNameLabel">Nom actuel :</span> <strong id="settingsUserName">Chargement...</strong></p>
-  </p>
-  <p>Email :
-    <p><span id="userEmailLabel">Email :</span> <strong id="settingsUserEmail">Chargement...</strong></p>
-  </p>
+    <h3 id="userAccountTitle">Compte utilisateur</h3>
 
-  <form id="settingsUserForm">
-    
-      Nouveau nom du responsable
+    <p>
+      <span id="currentUserNameLabel">Nom actuel :</span>
+      <strong id="settingsUserName">Chargement...</strong>
+    </p>
+
+    <p>
+      <span id="userEmailLabel">Email :</span>
+      <strong id="settingsUserEmail">Chargement...</strong>
+    </p>
+
+    <form id="settingsUserForm">
+
+      <label for="settingsUserNameInput" id="newManagerNameLabel">
+        Nouveau nom du responsable
+      </label>
+
+      <input
+        type="text"
+        id="settingsUserNameInput"
+        placeholder="Entrez votre nom"
+        required
+      >
+
+      <button type="submit" id="saveUserNameButton">
+        Enregistrer mon nom
+      </button>
+
+      <p id="settingsUserMessage" class="message"></p>
+
+    </form>
+
+  </div>
+
+  <!-- MODIFICATION DE L'ADRESSE E-MAIL -->
+  <form id="settingsEmailForm">
+
+    <label for="settingsEmailInput" id="newEmailLabel">
+      Nouvelle adresse e-mail
     </label>
-     <label for="settingsUserNameInput" id="newManagerNameLabel">Nouveau nom du responsable</label>
+
     <input
-      type="text"
-      id="settingsUserNameInput"
-      placeholder="Entrez votre nom"
+      type="email"
+      id="settingsEmailInput"
+      placeholder="Entrez votre nouvelle adresse e-mail"
       required
     >
 
-    <button type="submit" id="saveUserNameButton">
-      Enregistrer mon nom
+    <button type="submit" id="saveEmailButton">
+      Modifier mon adresse e-mail
     </button>
 
-    <p id="settingsUserMessage" class="message"></p>
+    <p id="settingsEmailMessage" class="message"></p>
+
   </form>
-</div>
-  
-<form id="settingsEmailForm">
-<label for="settingsEmailInput" id="newEmailLabel">Nouvelle adresse e-mail</label>
-  </label>
 
-  <input
-    type="email"
-    id="settingsEmailInput"
-    placeholder="Entrez votre nouvelle adresse e-mail"
-    required
-  >
+  <!-- MODIFICATION DU MOT DE PASSE -->
+  <form id="settingsPasswordForm">
 
-  <button type="submit" id="saveEmailButton">
-    Modifier mon adresse e-mail
-  </button>
+    <h3 id="changePasswordTitle">Modifier mon mot de passe</h3>
 
-  <p id="settingsEmailMessage" class="message"></p>
-</form>
-<!-- MODIFICATION DU MOT DE PASSE -->
-<form id="settingsPasswordForm">
+    <label for="settingsNewPassword" id="newPasswordLabel">
+      Nouveau mot de passe
+    </label>
 
-  <h3 id="changePasswordTitle">Modifier mon mot de passe</h3>
+    <input
+      type="password"
+      id="settingsNewPassword"
+      placeholder="Nouveau mot de passe"
+      minlength="8"
+      required
+    >
 
- <label for="settingsNewPassword" id="newPasswordLabel">Nouveau mot de passe</label>
-  </label>
+    <label for="settingsConfirmPassword" id="confirmPasswordLabel">
+      Confirmer le nouveau mot de passe
+    </label>
 
-  <input
-    type="password"
-    id="settingsNewPassword"
-    placeholder="Nouveau mot de passe"
-    minlength="8"
-    required
-  >
-<label for="settingsConfirmPassword" id="confirmPasswordLabel">Confirmer le nouveau mot de passe</label>
- 
-  </label>
+    <input
+      type="password"
+      id="settingsConfirmPassword"
+      placeholder="Confirmez le mot de passe"
+      minlength="8"
+      required
+    >
 
-  <input
-    type="password"
-    id="settingsConfirmPassword"
-    placeholder="Confirmez le mot de passe"
-    minlength="8"
-    required
-  >
+    <button type="submit" id="savePasswordButton">
+      Modifier mon mot de passe
+    </button>
 
-  <button type="submit" id="savePasswordButton">
-    Modifier mon mot de passe
-  </button>
+    <p id="settingsPasswordMessage" class="message"></p>
 
-  <p id="settingsPasswordMessage" class="message"></p>
+  </form>
 
-</form>
+  <!-- PRÉFÉRENCES -->
+  <div class="card">
 
+    <h3 id="preferencesTitle">Préférences</h3>
 
+    <label for="appLanguage" id="appLanguageLabel">
+      Langue de l'application
+    </label>
 
-  
-<div class="card">
-  <h3 id="preferencesTitle">Préférences</h3>
+    <select id="appLanguage">
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+    </select>
 
-  <label for="appLanguage" id="appLanguageLabel">Langue de l'application</label>
+    <p id="languageMessage" class="message"></p>
 
-  <select id="appLanguage">
-    <option value="fr">Français</option>
-    <option value="en">English</option>
-  </select>
+    <button
+      type="button"
+      class="logout"
+      id="logoutButton"
+      style="width:100%; margin-top:20px;"
+    >
+      Déconnexion
+    </button>
 
-<p id="languageMessage" class="message"></p>
+  </div>
 
-<button type="button" class="logout" id="logoutButton"
-  style="width:100%; margin-top:20px;">
-  Déconnexion
-</button>
-
-</div>
-
-
+</section>
 
 </main>
 </div>
