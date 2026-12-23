@@ -1211,6 +1211,8 @@ savingSale: "Enregistrement...",
 saleSaved: "Vente enregistrée avec succès !",
     loadingReports: "Chargement des rapports...",
 reportSummary: "Votre entreprise a réalisé {count} vente(s). Le bénéfice estimé est de {profit} CDF.",
+    companyLabelText: "Entreprise",
+roleLabelText: "Rôle",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   },
@@ -1443,6 +1445,8 @@ savingSale: "Saving...",
 saleSaved: "Sale successfully recorded!",
     loadingReports: "Loading reports...",
 reportSummary: "Your business made {count} sale(s). The estimated profit is {profit} CDF.",
+    companyLabelText: "Business",
+roleLabelText: "Role",
 
     footer: "© 2026 NEXORA — Universal Business Management System"
   }
@@ -1456,6 +1460,16 @@ let currentLanguage = localStorage.getItem("nexora_language") || "fr";
 // APPLIQUER LA LANGUE DE NEXORA
 function applyLanguage() {
 const language = translations[currentLanguage];
+  // TRADUCTION DU NOM DE L'ENTREPRISE ET DU RÔLE
+
+if (currentOrganization) {
+  $("companyLabel").textContent =
+    language.companyLabelText + " : " +
+    currentOrganization.name +
+    " | " +
+    language.roleLabelText + " : " +
+    currentRole;
+}
   const menuTranslations = {
 
     fr: {
@@ -3259,9 +3273,7 @@ async function enterApplication(user) {
     currentOrganization = await ensureOrganization(user);
     currentRole = currentOrganization.role;
 
-    $("companyLabel").textContent =
-      "Entreprise : " + currentOrganization.name +
-      " | Rôle : " + currentRole;
+   
     loadSettings();
     applyLanguage();
     await loadCustomers();
