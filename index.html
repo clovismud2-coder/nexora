@@ -4099,9 +4099,10 @@ function showNexoraSection(sectionId) {
   // Masquer le tableau de bord et toutes les pages
   document.getElementById("dashboard-page").hidden = true;
 
-  document.querySelectorAll(".main .content > .panel").forEach(section => {
-    section.hidden = true;
-  });
+  document.querySelectorAll(".panel").forEach(section => {
+  section.hidden = true;
+});
+
 
   // Afficher uniquement la rubrique demandée
   const selectedSection = document.getElementById(sectionId);
