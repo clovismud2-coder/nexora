@@ -1621,17 +1621,16 @@ async function nexoraRunCryptoSelfTest() {
       report +
       "\n\nTest terminé. Aucune donnée Supabase modifiée."
     );
-
-  } catch (error) {
-    results.push("❌ Échec : " + error.message);
-
-    alert(
-      "TEST CRYPTOGRAPHIQUE NEXORA\n\n" +
-      results.join("\n") +
-      "\n\nAucune donnée commerciale n'a été modifiée."
-    );
-  }
+    } catch (error) {
+  alert(
+    "DIAGNOSTIC NEXORA\n\n" +
+    "Type : " + (error.name || "Inconnu") +
+    "\nMessage : " + (error.message || String(error)) +
+    "\nDétail : " + (error.stack || "Non disponible") +
+    "\n\nAucune donnée commerciale n'a été modifiée."
+  );
 }
+
 
 
   
