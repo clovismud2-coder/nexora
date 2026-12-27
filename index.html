@@ -1265,9 +1265,9 @@ async function nexoraProtectPrivateKeyJwk(
   const iv = crypto.getRandomValues(new Uint8Array(12));
 
   const wrappingKey = await nexoraDeriveWrappingKey(
-    secret,
-    nexoraToBase64(salt.buffer)
-  );
+  secret,
+  salt
+);
 
   const additionalData = new TextEncoder().encode(context);
 
@@ -1322,11 +1322,16 @@ async function nexoraRestorePrivateKeyJwk(
       throw new Error("Enveloppe invalide.");
     }
 
-    const wrappingKey = await nexoraDeriveWrappingKey(
-      secret,
-      envelope.salt
-    );
+    const salt = nexoraFromBase64(envelope.salt);
 
+if (salt.length !== 16) {
+  throw new Error("Paramètre de protection invalide.");
+}
+
+const wrappingKey = await nexoraDeriveWrappingKey(
+  secret,
+  salt
+);
     const additionalData = new TextEncoder().encode(
       expectedContext
     );
