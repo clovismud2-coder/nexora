@@ -909,6 +909,105 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  
+// ==========================================
+// NEXORA — SOCLE DE CHIFFREMENT AES-256-GCM
+// ==========================================
+
+// Vérifier la disponibilité de Web Crypto
+if (!window.crypto || !window.crypto.subtle) {
+  throw new Error(
+    "NEXORA : le chiffrement sécurisé n'est pas disponible."
+  );
+}
+
+// Encoder des données binaires en Base64
+function nexoraToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  bytes.forEach(byte => {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary);
+}
+
+// Décoder du Base64 en données binaires
+function nexoraFromBase64(value) {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
+}
+
+// Chiffrer une donnée avec une clé AES
+async function nexoraEncryptData(data, encryptionKey) {
+  if (!encryptionKey || encryptionKey.algorithm.name !== "AES-GCM") {
+    throw new Error("Clé de chiffrement invalide.");
+  }
+
+  const encoder = new TextEncoder();
+  const iv = window.crypto.getRandomValues(
+    new Uint8Array(12)
+  );
+
+  const plaintext = encoder.encode(JSON.stringify(data));
+
+  const ciphertext = await window.crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv: iv,
+      tagLength: 128
+    },
+    encryptionKey,
+    plaintext
+  );
+
+  return {
+    version: 1,
+    algorithm: "AES-256-GCM",
+    iv: nexoraToBase64(iv),
+    ciphertext: nexoraToBase64(ciphertext)
+  };
+}
+
+// Déchiffrer une donnée
+async function nexoraDecryptData(encryptedData, encryptionKey) {
+  if (
+    !encryptedData ||
+    encryptedData.version !== 1 ||
+    encryptedData.algorithm !== "AES-256-GCM"
+  ) {
+    throw new Error("Format de donnée chiffrée invalide.");
+  }
+
+  if (!encryptionKey || encryptionKey.algorithm.name !== "AES-GCM") {
+    throw new Error("Clé de déchiffrement invalide.");
+  }
+
+  const iv = nexoraFromBase64(encryptedData.iv);
+  const ciphertext = nexoraFromBase64(encryptedData.ciphertext);
+
+  const plaintext = await window.crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: iv,
+      tagLength: 128
+    },
+    encryptionKey,
+    ciphertext
+  );
+
+  const decoder = new TextDecoder();
+
+  return JSON.parse(decoder.decode(plaintext));
+}
+
 
 const $ = id => document.getElementById(id);
 
