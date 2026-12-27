@@ -1521,6 +1521,33 @@ if (error) {
 }
 
 return data;
+  
+// ==========================================
+// NEXORA — VÉRIFIER L'IDENTITÉ EXISTANTE
+// ==========================================
+
+async function nexoraGetCurrentUserCryptoIdentity() {
+  const { data: authData, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error("Utilisateur non authentifié.");
+  }
+
+  const { data, error } = await supabaseClient
+    .from("user_crypto_identities")
+    .select("id,user_id,algorithm,public_key,key_version,created_at")
+    .eq("user_id", authData.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erreur de vérification :", error);
+    throw new Error("Impossible de vérifier l'identité cryptographique.");
+  }
+
+  return data;
+}
+
 
 
 
