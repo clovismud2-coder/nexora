@@ -1007,6 +1007,20 @@ async function nexoraDecryptData(encryptedData, encryptionKey) {
 
   return JSON.parse(decoder.decode(plaintext));
 }
+  // ==========================================
+// NEXORA — GÉNÉRATION DE LA CLÉ PRINCIPALE
+// ==========================================
+
+async function nexoraGenerateOrganizationKey() {
+  return await window.crypto.subtle.generateKey(
+    {
+      name: "AES-GCM",
+      length: 256
+    },
+    true,
+    ["encrypt", "decrypt"]
+  );
+}
 
 
 const $ = id => document.getElementById(id);
