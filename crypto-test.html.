@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXORA — Test cryptographique</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #f4f6fa;
+      color: #172033;
+    }
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #2457d6;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-top: 15px;
+    }
+    #results {
+      white-space: pre-wrap;
+      line-height: 1.8;
+      margin-top: 20px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>NEXORA — Test cryptographique</h2>
+    <p>
+      Cette page teste uniquement des clés temporaires.
+      Aucune donnée commerciale ou Supabase ne sera utilisée.
+    </p>
+
+    <button id="testButton" type="button">
+      Lancer le test cryptographique
+    </button>
+
+    <div id="results">En attente du test.</div>
+  </div>
+
+<script>
+"use strict";
+
+// ==========================================
+// OUTILS DE BASE
+// ==========================================
+
+function nexoraToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  bytes.forEach(byte => {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary);
+}
+
+function nexoraFromBase64(value) {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
+}
+
+function nexoraCreateUnlockSecret() {
+  return nexoraToBase64(
+    crypto.getRandomValues(new Uint8Array(32))
+  );
+}
+
+async function nexoraDeriveWrappingKey(secret, salt) {
+  if (
+    typeof secret !== "string" ||
+    secret.length < 32 ||
+    !(salt instanceof Uint8Array) ||
+    salt.length !== 16
+  ) {
+    throw new Error("Secret ou sel invalide.");
+  }
+
+  const material = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+
+  return crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt,
+      iterations: 600000,
+      hash: "SHA-256"
+    },
+    material,
+    {
+      name: "AES-GCM",
+      length: 256
+    },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+// ==========================================
+// PROTECTION DE LA CLÉ PRIVÉE
+// ==========================================
+
+async function nexoraProtectPrivateKeyJwk(
+  privateKeyJwk,
+  secret,
+  context
+) {
+  if (
+    !privateKeyJwk ||
+    privateKeyJwk.kty !== "EC" ||
+    privateKeyJwk.crv !== "P-256" ||
+    typeof privateKeyJwk.d !== "string"
+  ) {
+    throw new Error("Clé privée ECDH invalide.");
+  }
+
+  if (
+    typeof secret !== "string" ||
+    secret.length < 32 ||
+    typeof context !== "string" ||
+    !context.trim()
+  ) {
+    throw new Error("Secret ou contexte invalide.");
+  }
+
+  const salt = crypto.getRandomValues(
+    new Uint8Array(16)
+  );
+
+  const iv = crypto.getRandomValues(
+    new Uint8Array(12)
+  );
+
+  const wrappingKey = await nexoraDeriveWrappingKey(
+    secret,
+    salt
+  );
+
+  const ciphertext = await crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      additionalData: new TextEncoder().encode(context),
+      tagLength: 128
+    },
+    wrappingKey,
+    new TextEncoder().encode(JSON.stringify(privateKeyJwk))
+  );
+
+  return {
+    version: 1,
+    algorithm: "AES-256-GCM",
+    kdf: "PBKDF2-SHA256",
+    iterations: 600000,
+    salt: nexoraToBase64(salt),
+    iv: nexoraToBase64(iv),
+    context,
+    ciphertext: nexoraToBase64(ciphertext)
+  };
+}
+
+// ==========================================
+// RESTAURATION DE LA CLÉ PRIVÉE
+// ==========================================
+
+async function nexoraRestorePrivateKeyJwk(
+  envelope,
+  secret,
+  expectedContext
+) {
+  if (
+    !envelope ||
+    envelope.version !== 1 ||
+    envelope.algorithm !== "AES-256-GCM" ||
+    envelope.kdf !== "PBKDF2-SHA256" ||
+    envelope.iterations !== 600000 ||
+    envelope.context !== expectedContext
+  ) {
+    throw new Error("Enveloppe invalide.");
+  }
+
+  const salt = nexoraFromBase64(envelope.salt);
+  const iv = nexoraFromBase64(envelope.iv);
+
+  if (salt.length !== 16 || iv.length !== 12) {
+    throw new Error("Paramètres cryptographiques invalides.");
+  }
+
+  const wrappingKey = await nexoraDeriveWrappingKey(
+    secret,
+    salt
+  );
+
+  const decrypted = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      additionalData: new TextEncoder().encode(expectedContext),
+      tagLength: 128
+    },
+    wrappingKey,
+    nexoraFromBase64(envelope.ciphertext)
+  );
+
+  const privateKeyJwk = JSON.parse(
+    new TextDecoder().decode(decrypted)
+  );
+
+  if (
+    !privateKeyJwk ||
+    privateKeyJwk.kty !== "EC" ||
+    privateKeyJwk.crv !== "P-256" ||
+    typeof privateKeyJwk.d !== "string"
+  ) {
+    throw new Error("Clé privée restaurée invalide.");
+  }
+
+  return privateKeyJwk;
+}
+
+// ==========================================
+// GÉNÉRATION DE L'IDENTITÉ ECDH
+// ==========================================
+
+async function nexoraGenerateUserCryptoIdentity(
+  userId,
+  unlockSecret,
+  recoverySecret
+) {
+  if (
+    typeof userId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)
+  ) {
+    throw new Error("Identifiant utilisateur invalide.");
+  }
+
+  if (
+    typeof unlockSecret !== "string" ||
+    unlockSecret.length < 32 ||
+    typeof recoverySecret !== "string" ||
+    recoverySecret.length < 32 ||
+    unlockSecret === recoverySecret
+  ) {
+    throw new Error("Secrets invalides ou identiques.");
+  }
+
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: "ECDH",
+      namedCurve: "P-256"
+    },
+    true,
+    ["deriveKey", "deriveBits"]
+  );
+
+  const publicKeyJwk = await crypto.subtle.exportKey(
+    "jwk",
+    keyPair.publicKey
+  );
+
+  const privateKeyJwk = await crypto.subtle.exportKey(
+    "jwk",
+    keyPair.privateKey
+  );
+
+  const unlockContext =
+    "NEXORA-USER-PRIVATE-v1:" + userId;
+
+  const recoveryContext =
+    "NEXORA-USER-RECOVERY-v1:" + userId;
+
+  const encryptedPrivateKey =
+    await nexoraProtectPrivateKeyJwk(
+      privateKeyJwk,
+      unlockSecret,
+      unlockContext
+    );
+
+  const recoveryEnvelope =
+    await nexoraProtectPrivateKeyJwk(
+      privateKeyJwk,
+      recoverySecret,
+      recoveryContext
+    );
+
+  const privateKeyInMemory = await crypto.subtle.importKey(
+    "jwk",
+    privateKeyJwk,
+    {
+      name: "ECDH",
+      namedCurve: "P-256"
+    },
+    false,
+    ["deriveKey", "deriveBits"]
+  );
+
+  return {
+    databaseRecord: {
+      user_id: userId,
+      algorithm: "ECDH-P256",
+      public_key: publicKeyJwk,
+      encrypted_private_key: encryptedPrivateKey,
+      recovery_envelope: recoveryEnvelope,
+      key_version: 1
+    },
+    privateKey: privateKeyInMemory
+  };
+}
+
+// ==========================================
+// EXÉCUTION DES TESTS
+// ==========================================
+
+async function runCryptoTest() {
+  const results = document.getElementById("results");
+  const button = document.getElementById("testButton");
+
+  button.disabled = true;
+  button.textContent = "Test en cours...";
+  results.textContent = "Initialisation...\n";
+
+  function check(condition, message) {
+    results.textContent +=
+      (condition ? "✅ " : "❌ ") + message + "\n";
+
+    if (!condition) {
+      throw new Error(message);
+    }
+  }
+
+  function sameBytes(a, b) {
+    const x = new Uint8Array(a);
+    const y = new Uint8Array(b);
+
+    return x.length === y.length &&
+      x.every((value, index) => value === y[index]);
+  }
+
+  try {
+    check(
+      !!crypto.subtle,
+      "Web Crypto est disponible."
+    );
+
+    const userId = crypto.randomUUID();
+    const unlockSecret = nexoraCreateUnlockSecret();
+    const recoverySecret = nexoraCreateUnlockSecret();
+
+    check(
+      unlockSecret !== recoverySecret,
+      "Les deux secrets sont indépendants."
+    );
+
+    const identity = await nexoraGenerateUserCryptoIdentity(
+      userId,
+      unlockSecret,
+      recoverySecret
+    );
+
+    check(
+      identity.privateKey.extractable === false,
+      "La clé privée en mémoire est non extractible."
+    );
+
+    const personalJwk = await nexoraRestorePrivateKeyJwk(
+      identity.databaseRecord.encrypted_private_key,
+      unlockSecret,
+      "NEXORA-USER-PRIVATE-v1:" + userId
+    );
+
+    check(
+      personalJwk.d !== undefined,
+      "Restauration avec le secret personnel réussie."
+    );
+
+    const recoveryJwk = await nexoraRestorePrivateKeyJwk(
+      identity.databaseRecord.recovery_envelope,
+      recoverySecret,
+      "NEXORA-USER-RECOVERY-v1:" + userId
+    );
+
+    check(
+      recoveryJwk.d !== undefined,
+      "Restauration avec le secret de récupération réussie."
+    );
+
+    const publicKey = await crypto.subtle.importKey(
+      "jwk",
+      identity.databaseRecord.public_key,
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      []
+    );
+
+    const temporaryPair = await crypto.subtle.generateKey(
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      ["deriveBits"]
+    );
+
+    const personalPrivate = await crypto.subtle.importKey(
+      "jwk",
+      personalJwk,
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      ["deriveBits"]
+    );
+
+    const recoveryPrivate = await crypto.subtle.importKey(
+      "jwk",
+      recoveryJwk,
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      ["deriveBits"]
+    );
+
+    const originalBits = await crypto.subtle.deriveBits(
+      {
+        name: "ECDH",
+        public: temporaryPair.publicKey
+      },
+      identity.privateKey,
+      256
+    );
+
+    const publicBits = await crypto.subtle.deriveBits(
+      {
+        name: "ECDH",
+        public: publicKey
+      },
+      temporaryPair.privateKey,
+      256
+    );
+
+    const personalBits = await crypto.subtle.deriveBits(
+      {
+        name: "ECDH",
+        public: temporaryPair.publicKey
+      },
+      personalPrivate,
+      256
+    );
+
+    const recoveryBits = await crypto.subtle.deriveBits(
+      {
+        name: "ECDH",
+        public: temporaryPair.publicKey
+      },
+      recoveryPrivate,
+      256
+    );
+
+    check(
+      sameBytes(originalBits, publicBits),
+      "La clé publique correspond à la clé privée."
+    );
+
+    check(
+      sameBytes(originalBits, personalBits),
+      "La clé personnelle restaurée correspond."
+    );
+
+    check(
+      sameBytes(originalBits, recoveryBits),
+      "La clé de récupération correspond."
+    );
+
+    let wrongSecretRejected = false;
+
+    try {
+      await nexoraRestorePrivateKeyJwk(
+        identity.databaseRecord.encrypted_private_key,
+        nexoraCreateUnlockSecret(),
+        "NEXORA-USER-PRIVATE-v1:" + userId
+      );
+    } catch {
+      wrongSecretRejected = true;
+    }
+
+    check(
+      wrongSecretRejected,
+      "Un mauvais secret est correctement refusé."
+    );
+
+    results.textContent +=
+      "\nTEST TERMINÉ : tous les contrôles ont réussi.";
+
+  } catch (error) {
+    results.textContent +=
+      "\nÉCHEC DU TEST : " +
+      (error.message || String(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Relancer le test";
+  }
+}
+
+document.getElementById("testButton").addEventListener(
+  "click",
+  runCryptoTest
+);
+
+if (!window.isSecureContext || !crypto.subtle) {
+  document.getElementById("results").textContent =
+    "Erreur : cette page doit être ouverte en HTTPS avec Web Crypto disponible.";
+}
+</script>
+</body>
+</html>
