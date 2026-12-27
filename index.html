@@ -1365,6 +1365,107 @@ async function nexoraRestorePrivateKeyJwk(
     );
   }
 }
+  
+// ==========================================
+// NEXORA — GÉNÉRATION DE L'IDENTITÉ ECDH
+// ==========================================
+
+async function nexoraGenerateUserCryptoIdentity(
+  userId,
+  unlockSecret,
+  recoverySecret
+) {
+  if (
+    typeof userId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)
+  ) {
+    throw new Error("Identifiant utilisateur invalide.");
+  }
+
+  if (
+    typeof unlockSecret !== "string" ||
+    unlockSecret.length < 32 ||
+    typeof recoverySecret !== "string" ||
+    recoverySecret.length < 32 ||
+    unlockSecret === recoverySecret
+  ) {
+    throw new Error("Les deux secrets doivent être valides et différents.");
+  }
+
+  // 1. Générer la paire de clés ECDH P-256
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: "ECDH",
+      namedCurve: "P-256"
+    },
+    true,
+    ["deriveKey", "deriveBits"]
+  );
+
+  // 2. Exporter les clés au format JWK
+  const publicKeyJwk = await crypto.subtle.exportKey(
+    "jwk",
+    keyPair.publicKey
+  );
+
+  const privateKeyJwk = await crypto.subtle.exportKey(
+    "jwk",
+    keyPair.privateKey
+  );
+
+  // 3. Définir deux contextes indépendants
+  const unlockContext =
+    "NEXORA-USER-PRIVATE-v1:" + userId;
+
+  const recoveryContext =
+    "NEXORA-USER-RECOVERY-v1:" + userId;
+
+  // 4. Protéger la clé privée avec le secret personnel
+  const encryptedPrivateKey =
+    await nexoraProtectPrivateKeyJwk(
+      privateKeyJwk,
+      unlockSecret,
+      unlockContext
+    );
+
+  // 5. Protéger la même clé avec le secret de récupération
+  const recoveryEnvelope =
+    await nexoraProtectPrivateKeyJwk(
+      privateKeyJwk,
+      recoverySecret,
+      recoveryContext
+    );
+
+  // 6. Importer une copie non extractible pour l'utilisation en mémoire
+  const privateKeyInMemory = await crypto.subtle.importKey(
+    "jwk",
+    privateKeyJwk,
+    {
+      name: "ECDH",
+      namedCurve: "P-256"
+    },
+    false,
+    ["deriveKey", "deriveBits"]
+  );
+
+  // 7. Préparer les données destinées à Supabase
+  const databaseRecord = {
+    user_id: userId,
+    algorithm: "ECDH-P256",
+    public_key: publicKeyJwk,
+    encrypted_private_key: encryptedPrivateKey,
+    recovery_envelope: recoveryEnvelope,
+    key_version: 1
+  };
+
+  // Ne jamais retourner la clé privée JWK en clair
+  return {
+    databaseRecord,
+    privateKey: privateKeyInMemory
+  };
+}
+
+  
 
   
 
