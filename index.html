@@ -1021,57 +1021,6 @@ async function nexoraGenerateOrganizationKey() {
     ["encrypt", "decrypt"]
   );
 }
-  // ==========================================
-// NEXORA — TEST DU CHIFFREMENT
-// ==========================================
-
-async function nexoraTestEncryption() {
-  const key = await nexoraGenerateOrganizationKey();
-
-  const originalData = {
-    message: "Test de sécurité NEXORA",
-    amount: 12345,
-    status: "success"
-  };
-
-  const encrypted = await nexoraEncryptData(
-    originalData,
-    key
-  );
-
-  const decrypted = await nexoraDecryptData(
-    encrypted,
-    key
-  );
-
-  if (
-    JSON.stringify(originalData) !==
-    JSON.stringify(decrypted)
-  ) {
-    throw new Error("Échec du test de chiffrement NEXORA.");
-  }
-
-  return {
-    success: true,
-    algorithm: key.algorithm.name,
-    keyLength: key.algorithm.length
-  };
-}
-  // EXÉCUTION TEMPORAIRE DU TEST NEXORA
-
-nexoraTestEncryption()
-  .then(result => {
-    alert(
-      "Test réussi !\n" +
-      "Algorithme : " + result.algorithm + "\n" +
-      "Clé : " + result.keyLength + " bits"
-    );
-  })
-  .catch(error => {
-    console.error("Erreur de chiffrement :", error);
-    alert("Échec du test de chiffrement NEXORA.");
-  });
-
 
 const $ = id => document.getElementById(id);
 
