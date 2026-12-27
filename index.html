@@ -1496,38 +1496,31 @@ async function nexoraSaveUserCryptoIdentity(identity) {
   if (record.user_id !== userId) {
     throw new Error("L'identité ne correspond pas à l'utilisateur connecté.");
   }
-
   const { data, error } = await supabaseClient
-    .from("user_crypto_identities")
-    .upsert(
-      {
-        user_id: userId,
-        algorithm: record.algorithm,
-        public_key: record.public_key,
-        encrypted_private_key: record.encrypted_private_key,
-        recovery_envelope: record.recovery_envelope,
-        key_version: record.key_version
-      },
-      {
-        onConflict: "user_id"
-      }
-    )
-    .select("id,user_id,algorithm,key_version,created_at,updated_at")
-    .single();
+  .from("user_crypto_identities")
+  .insert({
+    user_id: userId,
+    algorithm: record.algorithm,
+    public_key: record.public_key,
+    encrypted_private_key: record.encrypted_private_key,
+    recovery_envelope: record.recovery_envelope,
+    key_version: record.key_version
+  })
+  .select("id,user_id,algorithm,key_version,created_at,updated_at")
+  .single();
 
-  if (error) {
-    console.error(
-      "Erreur enregistrement identité cryptographique :",
-      error
-    );
+if (error) {
+  console.error(
+    "Erreur enregistrement identité cryptographique :",
+    error
+  );
 
-    throw new Error(
-      "Impossible d'enregistrer l'identité cryptographique."
-    );
-  }
-
-  return data;
+  throw new Error(
+    "Impossible d'enregistrer l'identité cryptographique."
+  );
 }
+
+return data;
 
 
 
