@@ -1234,6 +1234,139 @@ async function nexoraRestoreOrganizationKey(
   );
 }
   
+// ==========================================
+// NEXORA — PROTECTION DE LA CLÉ PRIVÉE ECDH
+// ==========================================
+
+async function nexoraProtectPrivateKeyJwk(
+  privateKeyJwk,
+  secret,
+  context
+) {
+  if (
+    !privateKeyJwk ||
+    privateKeyJwk.kty !== "EC" ||
+    privateKeyJwk.crv !== "P-256" ||
+    typeof privateKeyJwk.d !== "string"
+  ) {
+    throw new Error("Clé privée ECDH invalide.");
+  }
+
+  if (
+    typeof secret !== "string" ||
+    secret.length < 32 ||
+    typeof context !== "string" ||
+    !context.trim()
+  ) {
+    throw new Error("Secret ou contexte invalide.");
+  }
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const wrappingKey = await nexoraDeriveWrappingKey(
+    secret,
+    nexoraToBase64(salt.buffer)
+  );
+
+  const additionalData = new TextEncoder().encode(context);
+
+  const plaintext = new TextEncoder().encode(
+    JSON.stringify(privateKeyJwk)
+  );
+
+  const ciphertext = await crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      additionalData,
+      tagLength: 128
+    },
+    wrappingKey,
+    plaintext
+  );
+
+  return {
+    version: 1,
+    algorithm: "AES-256-GCM",
+    kdf: "PBKDF2-SHA256",
+    iterations: 600000,
+    salt: nexoraToBase64(salt.buffer),
+    iv: nexoraToBase64(iv.buffer),
+    context,
+    ciphertext: nexoraToBase64(ciphertext)
+  };
+}
+
+
+// ==========================================
+// NEXORA — RESTAURATION DE LA CLÉ PRIVÉE ECDH
+// ==========================================
+
+async function nexoraRestorePrivateKeyJwk(
+  envelope,
+  secret,
+  expectedContext
+) {
+  try {
+    if (
+      !envelope ||
+      envelope.version !== 1 ||
+      envelope.algorithm !== "AES-256-GCM" ||
+      envelope.kdf !== "PBKDF2-SHA256" ||
+      envelope.iterations !== 600000 ||
+      envelope.context !== expectedContext ||
+      typeof secret !== "string" ||
+      secret.length < 32
+    ) {
+      throw new Error("Enveloppe invalide.");
+    }
+
+    const wrappingKey = await nexoraDeriveWrappingKey(
+      secret,
+      envelope.salt
+    );
+
+    const additionalData = new TextEncoder().encode(
+      expectedContext
+    );
+
+    const decrypted = await crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        iv: nexoraFromBase64(envelope.iv),
+        additionalData,
+        tagLength: 128
+      },
+      wrappingKey,
+      nexoraFromBase64(envelope.ciphertext)
+    );
+
+    const privateKeyJwk = JSON.parse(
+      new TextDecoder().decode(decrypted)
+    );
+
+    if (
+      !privateKeyJwk ||
+      privateKeyJwk.kty !== "EC" ||
+      privateKeyJwk.crv !== "P-256" ||
+      typeof privateKeyJwk.d !== "string"
+    ) {
+      throw new Error("Clé privée invalide.");
+    }
+
+    return privateKeyJwk;
+
+  } catch (error) {
+    console.error("Restauration de la clé privée impossible.");
+
+    throw new Error(
+      "Secret incorrect ou enveloppe de récupération invalide."
+    );
+  }
+}
+
+  
 
 
   
