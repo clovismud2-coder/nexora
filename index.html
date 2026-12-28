@@ -980,6 +980,57 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 </div>
 
 <!-- FIN SAUVEGARDE DES SECRETS -->
+  <!-- ===================================== -->
+<!-- NEXORA — DÉVERROUILLAGE CRYPTO -->
+<!-- ===================================== -->
+
+<div id="nexoraCryptoUnlock" hidden
+     style="position:fixed;inset:0;z-index:9999;
+     background:#f4f6f9;display:flex;
+     align-items:center;justify-content:center;
+     padding:20px;">
+
+  <div style="background:white;padding:25px;
+       border-radius:14px;width:100%;
+       max-width:430px;">
+
+    <h2>Déverrouiller votre compte NEXORA</h2>
+
+    <p>
+      Saisissez votre secret personnel pour
+      restaurer votre identité cryptographique.
+    </p>
+
+    <label for="nexoraUnlockInput">
+      Secret personnel
+    </label>
+
+    <input
+      id="nexoraUnlockInput"
+      type="password"
+      autocomplete="off"
+      placeholder="Votre secret personnel"
+      style="width:100%;padding:12px;
+      margin:10px 0;box-sizing:border-box;"
+    />
+
+    <button
+      id="nexoraUnlockButton"
+      type="button"
+      style="width:100%;padding:12px;
+      cursor:pointer;"
+    >
+      Déverrouiller
+    </button>
+
+    <p
+      id="nexoraUnlockMessage"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </div>
+</div>
 
 
 <!-- SUPABASE -->
@@ -5240,6 +5291,52 @@ async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
     keyVersion: record.key_version
   };
 }
+  // ==========================================
+// NEXORA — BOUTON DE DÉVERROUILLAGE
+// ==========================================
+
+$("nexoraUnlockButton").addEventListener(
+  "click",
+  async function() {
+
+    const button = $("nexoraUnlockButton");
+    const message = $("nexoraUnlockMessage");
+    const secret = $("nexoraUnlockInput").value.trim();
+
+    if (!secret || secret.length < 32) {
+      message.textContent =
+        "Veuillez saisir un secret personnel valide.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Déverrouillage en cours...";
+    message.textContent = "";
+
+    try {
+      const identity =
+        await nexoraRestoreCurrentUserCryptoIdentity(secret);
+
+      nexoraCurrentPrivateKey = identity.privateKey;
+
+      $("nexoraUnlockInput").value = "";
+
+      message.textContent =
+        "Identité cryptographique restaurée avec succès.";
+
+      button.textContent = "Identité déverrouillée";
+
+    } catch (error) {
+      console.error("Déverrouillage NEXORA :", error);
+
+      message.textContent =
+        "Déverrouillage impossible. Vérifiez votre secret personnel.";
+
+      button.disabled = false;
+      button.textContent = "Déverrouiller";
+    }
+  }
+);
 
 
 
