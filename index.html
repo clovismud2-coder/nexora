@@ -5155,6 +5155,91 @@ $("nexoraCryptoBackupContinue").addEventListener(
     }
   }
 );
+  // ==========================================
+// NEXORA — RESTAURATION DE L'IDENTITÉ CRYPTO
+// ==========================================
+
+async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
+  if (
+    typeof unlockSecret !== "string" ||
+    unlockSecret.length < 32
+  ) {
+    throw new Error("Secret personnel invalide.");
+  }
+
+  const {
+    data: authData,
+    error: authError
+  } = await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error("Utilisateur non authentifié.");
+  }
+
+  const userId = authData.user.id;
+
+  const {
+    data: record,
+    error: recordError
+  } = await supabaseClient
+    .from("user_crypto_identities")
+    .select(
+      "user_id,algorithm,public_key,encrypted_private_key,key_version"
+    )
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (recordError) {
+    throw new Error(
+      "Impossible de récupérer l'identité cryptographique."
+    );
+  }
+
+  if (!record) {
+    throw new Error(
+      "Aucune identité cryptographique enregistrée."
+    );
+  }
+
+  if (
+    record.algorithm !== "ECDH-P256" ||
+    record.key_version !== 1 ||
+    record.user_id !== userId
+  ) {
+    throw new Error(
+      "Identité cryptographique incompatible."
+    );
+  }
+
+  const context =
+    "NEXORA-USER-PRIVATE-v1:" + userId;
+
+  const privateKeyJwk =
+    await nexoraRestorePrivateKeyJwk(
+      record.encrypted_private_key,
+      unlockSecret,
+      context
+    );
+
+  const privateKey =
+    await crypto.subtle.importKey(
+      "jwk",
+      privateKeyJwk,
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      ["deriveKey", "deriveBits"]
+    );
+
+  return {
+    userId: userId,
+    publicKey: record.public_key,
+    privateKey: privateKey,
+    keyVersion: record.key_version
+  };
+}
 
 
 
