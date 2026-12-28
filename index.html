@@ -1086,13 +1086,64 @@ function nexoraFromBase64(value) {
   return bytes;
 }
 
-// Chiffrer une donnée avec une clé AES
-async function nexoraEncryptData(data, encryptionKey) {
-  if (!encryptionKey || encryptionKey.algorithm.name !== "AES-GCM") {
+// ==========================================
+// NEXORA — CHIFFREMENT DES DONNÉES MÉTIER
+// AES-256-GCM AVEC AUTHENTIFICATION DU CONTEXTE
+// ==========================================
+
+function nexoraBuildDataContext(organizationId, tableName, recordId) {
+  const allowedTables = [
+    "customers",
+    "products",
+    "expenses",
+    "sales",
+    "sale_items",
+    "stock_movements",
+    "tasks"
+  ];
+
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  if (
+    typeof organizationId !== "string" ||
+    !uuidPattern.test(organizationId) ||
+    typeof recordId !== "string" ||
+    !uuidPattern.test(recordId) ||
+    !allowedTables.includes(tableName)
+  ) {
+    throw new Error("Contexte de chiffrement invalide.");
+  }
+
+  return `NEXORA-DATA-v1:${organizationId}:${tableName}:${recordId}`;
+}
+
+
+// CHIFFRER UNE DONNÉE
+async function nexoraEncryptData(
+  data,
+  encryptionKey,
+  organizationId,
+  tableName,
+  recordId
+) {
+  if (
+    !encryptionKey ||
+    encryptionKey.algorithm.name !== "AES-GCM" ||
+    encryptionKey.algorithm.length !== 256 ||
+    !encryptionKey.usages.includes("encrypt")
+  ) {
     throw new Error("Clé de chiffrement invalide.");
   }
 
+  const context = nexoraBuildDataContext(
+    organizationId,
+    tableName,
+    recordId
+  );
+
   const encoder = new TextEncoder();
+
   const iv = window.crypto.getRandomValues(
     new Uint8Array(12)
   );
@@ -1103,6 +1154,7 @@ async function nexoraEncryptData(data, encryptionKey) {
     {
       name: "AES-GCM",
       iv: iv,
+      additionalData: encoder.encode(context),
       tagLength: 128
     },
     encryptionKey,
@@ -1112,42 +1164,80 @@ async function nexoraEncryptData(data, encryptionKey) {
   return {
     version: 1,
     algorithm: "AES-256-GCM",
+    context: context,
     iv: nexoraToBase64(iv),
     ciphertext: nexoraToBase64(ciphertext)
   };
 }
 
-// Déchiffrer une donnée
-async function nexoraDecryptData(encryptedData, encryptionKey) {
+
+// DÉCHIFFRER UNE DONNÉE
+async function nexoraDecryptData(
+  encryptedData,
+  encryptionKey,
+  organizationId,
+  tableName,
+  recordId
+) {
   if (
     !encryptedData ||
     encryptedData.version !== 1 ||
-    encryptedData.algorithm !== "AES-256-GCM"
+    encryptedData.algorithm !== "AES-256-GCM" ||
+    typeof encryptedData.iv !== "string" ||
+    typeof encryptedData.ciphertext !== "string"
   ) {
     throw new Error("Format de donnée chiffrée invalide.");
   }
 
-  if (!encryptionKey || encryptionKey.algorithm.name !== "AES-GCM") {
+  if (
+    !encryptionKey ||
+    encryptionKey.algorithm.name !== "AES-GCM" ||
+    encryptionKey.algorithm.length !== 256 ||
+    !encryptionKey.usages.includes("decrypt")
+  ) {
     throw new Error("Clé de déchiffrement invalide.");
+  }
+
+  const context = nexoraBuildDataContext(
+    organizationId,
+    tableName,
+    recordId
+  );
+
+  if (encryptedData.context !== context) {
+    throw new Error("Contexte de déchiffrement incorrect.");
   }
 
   const iv = nexoraFromBase64(encryptedData.iv);
   const ciphertext = nexoraFromBase64(encryptedData.ciphertext);
 
+  if (
+    iv.length !== 12 ||
+    ciphertext.length < 16
+  ) {
+    throw new Error("Donnée chiffrée endommagée.");
+  }
+
+  const encoder = new TextEncoder();
+
   const plaintext = await window.crypto.subtle.decrypt(
     {
       name: "AES-GCM",
       iv: iv,
+      additionalData: encoder.encode(context),
       tagLength: 128
     },
     encryptionKey,
     ciphertext
   );
 
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder("utf-8", {
+    fatal: true
+  });
 
   return JSON.parse(decoder.decode(plaintext));
 }
+
   // ==========================================
 // NEXORA — GÉNÉRATION DE LA CLÉ PRINCIPALE
 // ==========================================
