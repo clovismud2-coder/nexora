@@ -5076,6 +5076,86 @@ $("nexoraRecoveryConfirmed").addEventListener(
   "change",
   nexoraCheckCryptoBackupConfirmation
 );
+  
+// ==========================================
+// NEXORA — CRÉATION INITIALE DE L'IDENTITÉ
+// ==========================================
+
+let nexoraCurrentPrivateKey = null;
+
+$("nexoraCryptoBackupContinue").addEventListener(
+  "click",
+  async function() {
+
+    const button = $("nexoraCryptoBackupContinue");
+
+    if (
+      !nexoraPendingUnlockSecret ||
+      !nexoraPendingRecoverySecret ||
+      !$("nexoraUnlockConfirmed").checked ||
+      !$("nexoraRecoveryConfirmed").checked
+    ) {
+      $("nexoraCryptoBackupMessage").textContent =
+        "Veuillez sauvegarder et confirmer les deux secrets.";
+      return;
+    }
+
+    if (!currentUser || !currentUser.id) {
+      $("nexoraCryptoBackupMessage").textContent =
+        "Utilisateur non authentifié.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Création en cours...";
+
+    try {
+
+      const identity =
+        await nexoraGenerateUserCryptoIdentity(
+          currentUser.id,
+          nexoraPendingUnlockSecret,
+          nexoraPendingRecoverySecret
+        );
+
+      const savedIdentity =
+        await nexoraSaveUserCryptoIdentity(identity);
+
+      // Conserver uniquement la clé privée utilisable en mémoire
+      nexoraCurrentPrivateKey = identity.privateKey;
+
+      // Effacer les secrets de l'interface
+      $("nexoraUnlockSecret").value = "";
+      $("nexoraRecoverySecret").value = "";
+
+      nexoraPendingUnlockSecret = null;
+      nexoraPendingRecoverySecret = null;
+
+      $("nexoraUnlockConfirmed").checked = false;
+      $("nexoraRecoveryConfirmed").checked = false;
+
+      $("nexoraCryptoBackupMessage").textContent =
+        "Identité cryptographique enregistrée avec succès. Référence : " +
+        savedIdentity.id;
+
+      button.textContent = "Identité enregistrée";
+
+    } catch (error) {
+
+      console.error(
+        "Création de l'identité cryptographique :",
+        error
+      );
+
+      $("nexoraCryptoBackupMessage").textContent =
+        "Échec de l'enregistrement. Vérifiez votre connexion et réessayez.";
+
+      button.disabled = false;
+      button.textContent = "Confirmer la sauvegarde";
+    }
+  }
+);
+
 
 
 // Bouton actualiser les rapports
