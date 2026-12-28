@@ -5292,6 +5292,85 @@ async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
   };
 }
   // ==========================================
+// NEXORA — ENVELOPPES DE CLÉ DE L'ENTREPRISE
+// ==========================================
+
+async function nexoraCreateOrganizationEnvelopes(
+  organizationId,
+  userId,
+  organizationKey,
+  unlockSecret,
+  recoverySecret
+) {
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  if (
+    !uuidRegex.test(organizationId) ||
+    !uuidRegex.test(userId)
+  ) {
+    throw new Error("Identifiant invalide.");
+  }
+
+  if (
+    typeof unlockSecret !== "string" ||
+    unlockSecret.length < 32 ||
+    typeof recoverySecret !== "string" ||
+    recoverySecret.length < 32 ||
+    unlockSecret === recoverySecret
+  ) {
+    throw new Error("Secrets invalides ou identiques.");
+  }
+
+  if (
+    !organizationKey ||
+    organizationKey.algorithm.name !== "AES-GCM" ||
+    organizationKey.extractable !== true
+  ) {
+    throw new Error("Clé de l'entreprise invalide.");
+  }
+
+  const ownerContext =
+    "NEXORA-ORG-OWNER-v1:" + organizationId;
+
+  const recoveryContext =
+    "NEXORA-ORG-RECOVERY-v1:" + organizationId;
+
+  const ownerEnvelope =
+    await nexoraWrapOrganizationKey(
+      organizationKey,
+      unlockSecret,
+      ownerContext
+    );
+
+  const recoveryEnvelope =
+    await nexoraWrapOrganizationKey(
+      organizationKey,
+      recoverySecret,
+      recoveryContext
+    );
+
+  return {
+    ownerRecord: {
+      organization_id: organizationId,
+      member_id: null,
+      envelope_type: "owner",
+      key_version: 1,
+      encrypted_envelope: ownerEnvelope,
+      created_by: userId
+    },
+
+    recoveryRecord: {
+      organization_id: organizationId,
+      member_id: null,
+      envelope_type: "recovery",
+      key_version: 1,
+      encrypted_envelope: recoveryEnvelope,
+      created_by: userId
+    }
+  };
+}
+  // ==========================================
 // NEXORA — BOUTON DE DÉVERROUILLAGE
 // ==========================================
 
