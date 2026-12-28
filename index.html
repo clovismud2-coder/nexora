@@ -891,6 +891,96 @@ nav a.active,nav a:hover{background:#303d61;color:white}
 
 </main>
 </div>
+  <!-- ==========================================
+     NEXORA — SAUVEGARDE DES SECRETS
+========================================== -->
+
+<div id="nexoraCryptoBackup" hidden
+     style="position:fixed;inset:0;z-index:99999;
+     background:#111827;padding:24px;overflow-y:auto;">
+
+  <div style="max-width:520px;margin:40px auto;
+       background:white;color:#111827;padding:24px;
+       border-radius:14px;">
+
+    <h2>Protection de votre compte NEXORA</h2>
+    <button
+  id="nexoraGenerateCryptoSecrets"
+  type="button"
+  style="width:100%;padding:14px;margin-top:16px;
+  border:0;border-radius:8px;background:#2563eb;
+  color:white;">
+  Générer mes deux secrets
+</button>
+
+    <p>
+      Avant de créer votre identité cryptographique,
+      vous devez sauvegarder vos deux secrets.
+    </p>
+
+    <div style="margin-top:20px;">
+      <label for="nexoraUnlockSecret">
+        Secret personnel
+      </label>
+
+      <input
+        id="nexoraUnlockSecret"
+        type="text"
+        readonly
+        autocomplete="off"
+        style="width:100%;padding:12px;margin-top:8px;"
+      />
+    </div>
+
+    <div style="margin-top:20px;">
+      <label for="nexoraRecoverySecret">
+        Secret de récupération
+      </label>
+
+      <input
+        id="nexoraRecoverySecret"
+        type="text"
+        readonly
+        autocomplete="off"
+        style="width:100%;padding:12px;margin-top:8px;"
+      />
+    </div>
+
+    <p style="margin-top:20px;color:#b45309;">
+      Important : conservez ces deux secrets dans
+      un endroit sûr et séparé. Ne les partagez jamais.
+      NEXORA ne pourra pas les retrouver à votre place.
+    </p>
+
+    <label style="display:block;margin-top:20px;">
+      <input type="checkbox" id="nexoraUnlockConfirmed">
+      J'ai sauvegardé mon secret personnel.
+    </label>
+
+    <label style="display:block;margin-top:12px;">
+      <input type="checkbox" id="nexoraRecoveryConfirmed">
+      J'ai sauvegardé mon secret de récupération.
+    </label>
+
+    <p id="nexoraCryptoBackupMessage"
+       role="status"
+       style="margin-top:16px;"></p>
+
+    <button
+      id="nexoraCryptoBackupContinue"
+      type="button"
+      disabled
+      style="width:100%;padding:14px;margin-top:16px;
+      border:0;border-radius:8px;background:#2563eb;
+      color:white;">
+      Confirmer la sauvegarde
+    </button>
+
+  </div>
+</div>
+
+<!-- FIN SAUVEGARDE DES SECRETS -->
+
 
 <!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4995,96 +5085,6 @@ $("refreshReports").addEventListener("click", function() {
 
 </script>
   
-<!-- ==========================================
-     NEXORA — SAUVEGARDE DES SECRETS
-========================================== -->
-
-<div id="nexoraCryptoBackup" hidden
-     style="position:fixed;inset:0;z-index:99999;
-     background:#111827;padding:24px;overflow-y:auto;">
-
-  <div style="max-width:520px;margin:40px auto;
-       background:white;color:#111827;padding:24px;
-       border-radius:14px;">
-
-    <h2>Protection de votre compte NEXORA</h2>
-    <button
-  id="nexoraGenerateCryptoSecrets"
-  type="button"
-  style="width:100%;padding:14px;margin-top:16px;
-  border:0;border-radius:8px;background:#2563eb;
-  color:white;">
-  Générer mes deux secrets
-</button>
-
-    <p>
-      Avant de créer votre identité cryptographique,
-      vous devez sauvegarder vos deux secrets.
-    </p>
-
-    <div style="margin-top:20px;">
-      <label for="nexoraUnlockSecret">
-        Secret personnel
-      </label>
-
-      <input
-        id="nexoraUnlockSecret"
-        type="text"
-        readonly
-        autocomplete="off"
-        style="width:100%;padding:12px;margin-top:8px;"
-      />
-    </div>
-
-    <div style="margin-top:20px;">
-      <label for="nexoraRecoverySecret">
-        Secret de récupération
-      </label>
-
-      <input
-        id="nexoraRecoverySecret"
-        type="text"
-        readonly
-        autocomplete="off"
-        style="width:100%;padding:12px;margin-top:8px;"
-      />
-    </div>
-
-    <p style="margin-top:20px;color:#b45309;">
-      Important : conservez ces deux secrets dans
-      un endroit sûr et séparé. Ne les partagez jamais.
-      NEXORA ne pourra pas les retrouver à votre place.
-    </p>
-
-    <label style="display:block;margin-top:20px;">
-      <input type="checkbox" id="nexoraUnlockConfirmed">
-      J'ai sauvegardé mon secret personnel.
-    </label>
-
-    <label style="display:block;margin-top:12px;">
-      <input type="checkbox" id="nexoraRecoveryConfirmed">
-      J'ai sauvegardé mon secret de récupération.
-    </label>
-
-    <p id="nexoraCryptoBackupMessage"
-       role="status"
-       style="margin-top:16px;"></p>
-
-    <button
-      id="nexoraCryptoBackupContinue"
-      type="button"
-      disabled
-      style="width:100%;padding:14px;margin-top:16px;
-      border:0;border-radius:8px;background:#2563eb;
-      color:white;">
-      Confirmer la sauvegarde
-    </button>
-
-  </div>
-</div>
-
-<!-- FIN SAUVEGARDE DES SECRETS -->
-
 
 </body>
   
