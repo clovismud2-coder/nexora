@@ -5371,6 +5371,61 @@ async function nexoraCreateOrganizationEnvelopes(
   };
 }
   // ==========================================
+// NEXORA — SAUVEGARDE DES ENVELOPPES
+// ==========================================
+
+async function nexoraSaveOrganizationEnvelopes(records) {
+
+  if (
+    !records ||
+    !records.ownerRecord ||
+    !records.recoveryRecord
+  ) {
+    throw new Error("Enveloppes invalides.");
+  }
+
+  const {
+    data: authData,
+    error: authError
+  } = await supabaseClient.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error("Utilisateur non authentifié.");
+  }
+
+  const userId = authData.user.id;
+
+  if (
+    records.ownerRecord.created_by !== userId ||
+    records.recoveryRecord.created_by !== userId ||
+    records.ownerRecord.organization_id !==
+      records.recoveryRecord.organization_id
+  ) {
+    throw new Error("Vérification des enveloppes impossible.");
+  }
+
+  const { data, error } = await supabaseClient
+    .from("organization_key_envelopes")
+    .insert([
+      records.ownerRecord,
+      records.recoveryRecord
+    ])
+    .select(
+      "id,organization_id,envelope_type,key_version,created_at"
+    );
+
+  if (error) {
+    console.error("Sauvegarde des enveloppes :", error);
+    throw new Error("Enregistrement des enveloppes impossible.");
+  }
+
+  if (!data || data.length !== 2) {
+    throw new Error("Vérification de sauvegarde incomplète.");
+  }
+
+  return data;
+}
+  // ==========================================
 // NEXORA — BOUTON DE DÉVERROUILLAGE
 // ==========================================
 
