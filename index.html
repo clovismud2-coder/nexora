@@ -1627,33 +1627,46 @@ async function nexoraRestorePrivateKeyJwk(
       privateKeyJwk.d
     );
 
-    const publicX = nexoraFromBase64(
-      privateKeyJwk.x
-    );
-
-    const publicY = nexoraFromBase64(
-      privateKeyJwk.y
-    );
-
-    if (
-      privateScalar.length !== 32 ||
-      publicX.length !== 32 ||
-      publicY.length !== 32
-    ) {
-      throw new Error("Dimensions de clé invalides.");
-    }
-
-    return privateKeyJwk;
-
-  } catch (error) {
-    console.error(
-      "Restauration de la clé privée impossible."
-    );
-
-    throw new Error(
-      "Secret incorrect ou enveloppe cryptographique invalide."
-    );
+    
+function decodeJwkBase64Url(value) {
+  if (
+    typeof value !== "string" ||
+    !/^[A-Za-z0-9_-]{43}$/.test(value)
+  ) {
+    throw new Error("Coordonnée JWK invalide.");
   }
+
+  const standardBase64 = value
+    .replace(/-/g, "+")
+    .replace(/_/g, "/") + "=";
+
+  const bytes = nexoraFromBase64(standardBase64);
+
+  if (bytes.length !== 32) {
+    throw new Error("Dimension JWK invalide.");
+  }
+
+  return bytes;
+}
+
+const privateScalar = decodeJwkBase64Url(
+  privateKeyJwk.d
+);
+
+const publicX = decodeJwkBase64Url(
+  privateKeyJwk.x
+);
+
+const publicY = decodeJwkBase64Url(
+  privateKeyJwk.y
+);
+
+if (
+  privateScalar.length !== 32 ||
+  publicX.length !== 32 ||
+  publicY.length !== 32
+) {
+  throw new Error("Dimensions de clé invalides.");
 }
 
 
