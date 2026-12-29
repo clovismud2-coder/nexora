@@ -1717,6 +1717,7 @@ async function nexoraGenerateUserCryptoIdentity(
   };
 }
   
+
 // ==========================================
 // NEXORA — ENREGISTREMENT IDENTITÉ CRYPTO
 // ==========================================
@@ -1741,34 +1742,61 @@ async function nexoraSaveUserCryptoIdentity(identity) {
   const record = identity.databaseRecord;
 
   if (record.user_id !== userId) {
-    throw new Error("L'identité ne correspond pas à l'utilisateur connecté.");
+    throw new Error(
+      "L'identité ne correspond pas à l'utilisateur connecté."
+    );
   }
+
+  // Vérifier si une identité existe déjà
+  const { data: existingIdentity, error: checkError } =
+    await supabaseClient
+      .from("user_crypto_identities")
+      .select("id")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+  if (checkError) {
+    throw new Error(
+      "Impossible de vérifier l'identité existante."
+    );
+  }
+
+  if (existingIdentity) {
+    throw new Error(
+      "Une identité cryptographique existe déjà pour ce compte."
+    );
+  }
+
+  // Enregistrer la nouvelle identité
   const { data, error } = await supabaseClient
-  .from("user_crypto_identities")
-  .insert({
-    user_id: userId,
-    algorithm: record.algorithm,
-    public_key: record.public_key,
-    encrypted_private_key: record.encrypted_private_key,
-    recovery_envelope: record.recovery_envelope,
-    key_version: record.key_version
-  })
-  .select("id,user_id,algorithm,key_version,created_at,updated_at")
-  .single();
+    .from("user_crypto_identities")
+    .insert({
+      user_id: userId,
+      algorithm: record.algorithm,
+      public_key: record.public_key,
+      encrypted_private_key: record.encrypted_private_key,
+      recovery_envelope: record.recovery_envelope,
+      key_version: record.key_version
+    })
+    .select(
+      "id,user_id,algorithm,key_version,created_at,updated_at"
+    )
+    .single();
 
-if (error) {
-  console.error(
-    "Erreur enregistrement identité cryptographique :",
-    error
-  );
+  if (error) {
+    console.error(
+      "Erreur enregistrement identité cryptographique :",
+      error
+    );
 
-  throw new Error(
-    "Impossible d'enregistrer l'identité cryptographique."
-  );
+    throw new Error(
+      "Impossible d'enregistrer l'identité cryptographique."
+    );
+  }
+
+  return data;
 }
 
-return data;
-  
 // ==========================================
 // NEXORA — VÉRIFIER L'IDENTITÉ EXISTANTE
 // ==========================================
