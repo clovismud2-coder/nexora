@@ -1569,21 +1569,30 @@ async function nexoraRestorePrivateKeyJwk(
       envelope.iterations !== 600000 ||
       envelope.context !== expectedContext ||
       typeof secret !== "string" ||
-      secret.length < 32
+      secret.length < 32 ||
+      typeof expectedContext !== "string" ||
+      expectedContext.length === 0
     ) {
       throw new Error("Enveloppe invalide.");
     }
 
     const salt = nexoraFromBase64(envelope.salt);
+    const iv = nexoraFromBase64(envelope.iv);
+    const ciphertext = nexoraFromBase64(envelope.ciphertext);
 
-if (salt.length !== 16) {
-  throw new Error("Paramètre de protection invalide.");
-}
+    if (
+      salt.length !== 16 ||
+      iv.length !== 12 ||
+      ciphertext.length < 16
+    ) {
+      throw new Error("Paramètres cryptographiques invalides.");
+    }
 
-const wrappingKey = await nexoraDeriveWrappingKey(
-  secret,
-  salt
-);
+    const wrappingKey = await nexoraDeriveWrappingKey(
+      secret,
+      salt
+    );
+
     const additionalData = new TextEncoder().encode(
       expectedContext
     );
@@ -1591,37 +1600,63 @@ const wrappingKey = await nexoraDeriveWrappingKey(
     const decrypted = await crypto.subtle.decrypt(
       {
         name: "AES-GCM",
-        iv: nexoraFromBase64(envelope.iv),
-        additionalData,
+        iv: iv,
+        additionalData: additionalData,
         tagLength: 128
       },
       wrappingKey,
-      nexoraFromBase64(envelope.ciphertext)
+      ciphertext
     );
 
     const privateKeyJwk = JSON.parse(
-      new TextDecoder().decode(decrypted)
+      new TextDecoder("utf-8", { fatal: true }).decode(decrypted)
     );
 
     if (
       !privateKeyJwk ||
       privateKeyJwk.kty !== "EC" ||
       privateKeyJwk.crv !== "P-256" ||
-      typeof privateKeyJwk.d !== "string"
+      typeof privateKeyJwk.d !== "string" ||
+      typeof privateKeyJwk.x !== "string" ||
+      typeof privateKeyJwk.y !== "string"
     ) {
       throw new Error("Clé privée invalide.");
+    }
+
+    const privateScalar = nexoraFromBase64(
+      privateKeyJwk.d
+    );
+
+    const publicX = nexoraFromBase64(
+      privateKeyJwk.x
+    );
+
+    const publicY = nexoraFromBase64(
+      privateKeyJwk.y
+    );
+
+    if (
+      privateScalar.length !== 32 ||
+      publicX.length !== 32 ||
+      publicY.length !== 32
+    ) {
+      throw new Error("Dimensions de clé invalides.");
     }
 
     return privateKeyJwk;
 
   } catch (error) {
-    console.error("Restauration de la clé privée impossible.");
+    console.error(
+      "Restauration de la clé privée impossible."
+    );
 
     throw new Error(
-      "Secret incorrect ou enveloppe de récupération invalide."
+      "Secret incorrect ou enveloppe cryptographique invalide."
     );
   }
 }
+
+
   
 // ==========================================
 // NEXORA — GÉNÉRATION DE L'IDENTITÉ ECDH
