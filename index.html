@@ -1623,54 +1623,73 @@ async function nexoraRestorePrivateKeyJwk(
       throw new Error("Clé privée invalide.");
     }
 
-    const privateScalar = nexoraFromBase64(
+    // Décodage strict des coordonnées JWK Base64URL
+    function decodeJwkBase64Url(value) {
+      if (
+        typeof value !== "string" ||
+        !/^[A-Za-z0-9_-]{43}$/.test(value)
+      ) {
+        throw new Error("Coordonnée JWK invalide.");
+      }
+
+      const standardBase64 = value
+        .replace(/-/g, "+")
+        .replace(/_/g, "/") + "=";
+
+      const bytes = nexoraFromBase64(standardBase64);
+
+      if (bytes.length !== 32) {
+        throw new Error("Dimension JWK invalide.");
+      }
+
+      return bytes;
+    }
+
+    const privateScalar = decodeJwkBase64Url(
       privateKeyJwk.d
     );
 
-    
-function decodeJwkBase64Url(value) {
-  if (
-    typeof value !== "string" ||
-    !/^[A-Za-z0-9_-]{43}$/.test(value)
-  ) {
-    throw new Error("Coordonnée JWK invalide.");
+    const publicX = decodeJwkBase64Url(
+      privateKeyJwk.x
+    );
+
+    const publicY = decodeJwkBase64Url(
+      privateKeyJwk.y
+    );
+
+    if (
+      privateScalar.length !== 32 ||
+      publicX.length !== 32 ||
+      publicY.length !== 32
+    ) {
+      throw new Error("Dimensions de clé invalides.");
+    }
+
+    // Vérifier que la clé privée est importable
+    await crypto.subtle.importKey(
+      "jwk",
+      privateKeyJwk,
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      ["deriveKey", "deriveBits"]
+    );
+
+    return privateKeyJwk;
+
+  } catch (error) {
+    if (error && error.name === "OperationError") {
+      throw new Error(
+        "Impossible de restaurer la clé : secret incorrect ou enveloppe invalide."
+      );
+    }
+
+    throw error;
   }
-
-  const standardBase64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/") + "=";
-
-  const bytes = nexoraFromBase64(standardBase64);
-
-  if (bytes.length !== 32) {
-    throw new Error("Dimension JWK invalide.");
-  }
-
-  return bytes;
 }
 
-const privateScalar = decodeJwkBase64Url(
-  privateKeyJwk.d
-);
-
-const publicX = decodeJwkBase64Url(
-  privateKeyJwk.x
-);
-
-const publicY = decodeJwkBase64Url(
-  privateKeyJwk.y
-);
-
-if (
-  privateScalar.length !== 32 ||
-  publicX.length !== 32 ||
-  publicY.length !== 32
-) {
-  throw new Error("Dimensions de clé invalides.");
-}
-
-
-  
 // ==========================================
 // NEXORA — GÉNÉRATION DE L'IDENTITÉ ECDH
 // ==========================================
