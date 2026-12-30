@@ -5393,8 +5393,9 @@ $("nexoraCryptoBackupContinue").addEventListener(
     }
   }
 );
-  // ==========================================
-// NEXORA — RESTAURATION DE L'IDENTITÉ CRYPTO
+
+// ==========================================
+// NEXORA — RESTAURATION ET VÉRIFICATION DE L'IDENTITÉ CRYPTO
 // ==========================================
 
 async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
@@ -5427,15 +5428,9 @@ async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (recordError) {
+  if (recordError || !record) {
     throw new Error(
       "Impossible de récupérer l'identité cryptographique."
-    );
-  }
-
-  if (!record) {
-    throw new Error(
-      "Aucune identité cryptographique enregistrée."
     );
   }
 
@@ -5459,6 +5454,28 @@ async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
       context
     );
 
+  // Vérifier la structure de la clé publique
+  if (
+    !record.public_key ||
+    record.public_key.kty !== "EC" ||
+    record.public_key.crv !== "P-256" ||
+    typeof record.public_key.x !== "string" ||
+    typeof record.public_key.y !== "string"
+  ) {
+    throw new Error("Clé publique invalide.");
+  }
+
+  // Vérifier que la clé publique enregistrée
+  // correspond aux coordonnées du JWK privé restauré
+  if (
+    privateKeyJwk.x !== record.public_key.x ||
+    privateKeyJwk.y !== record.public_key.y
+  ) {
+    throw new Error(
+      "Les clés publique et privée ne correspondent pas."
+    );
+  }
+
   const privateKey =
     await crypto.subtle.importKey(
       "jwk",
@@ -5471,6 +5488,63 @@ async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
       ["deriveKey", "deriveBits"]
     );
 
+  const publicKey =
+    await crypto.subtle.importKey(
+      "jwk",
+      record.public_key,
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      []
+    );
+
+  // Vérification cryptographique de la paire de clés
+  const temporaryPair =
+    await crypto.subtle.generateKey(
+      {
+        name: "ECDH",
+        namedCurve: "P-256"
+      },
+      false,
+      ["deriveBits"]
+    );
+
+  const sharedFromPrivate =
+    await crypto.subtle.deriveBits(
+      {
+        name: "ECDH",
+        public: temporaryPair.publicKey
+      },
+      privateKey,
+      256
+    );
+
+  const sharedFromPublic =
+    await crypto.subtle.deriveBits(
+      {
+        name: "ECDH",
+        public: publicKey
+      },
+      temporaryPair.privateKey,
+      256
+    );
+
+  const first = new Uint8Array(sharedFromPrivate);
+  const second = new Uint8Array(sharedFromPublic);
+
+  if (
+    first.length !== second.length ||
+    !first.every(
+      (byte, index) => byte === second[index]
+    )
+  ) {
+    throw new Error(
+      "Échec de la vérification de la paire de clés."
+    );
+  }
+
   return {
     userId: userId,
     publicKey: record.public_key,
@@ -5478,6 +5552,7 @@ async function nexoraRestoreCurrentUserCryptoIdentity(unlockSecret) {
     keyVersion: record.key_version
   };
 }
+
   // ==========================================
 // NEXORA — ENVELOPPES DE CLÉ DE L'ENTREPRISE
 // ==========================================
